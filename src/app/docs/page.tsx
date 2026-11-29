@@ -85,16 +85,74 @@ const passkey = new PasskeyConnector({
 // Register biometric authenticator and generate secp256r1 keypair
 const account = await passkey.connect();
 console.log('Connected smart account:', account.address);`,
-    feeBumpUsage: `import { createFeeBumpTransaction } from '@blue-stellar/core';
+    feeBumpUsage: `import { useSendTransaction } from '@blue-stellar/react';
+
+// In your React Component:
+const { sendTransactionAsync, isPending } = useSendTransaction();
+
+const handleSubmit = async () => {
+  const result = await sendTransactionAsync({
+    xdr: userTxXdr,
+    // When sponsor is true, Blue routes the transaction to your configured
+    // sponsorship relayer or signing delegate to wrap in a FeeBump envelope
+    sponsor: true,
+  });
+
+  console.log('User paid $0.00 gas! Tx Hash:', result.hash);
+};`,
+    feeBumpRelayer: `import { createFeeBumpTransaction } from '@blue-stellar/core';
 import { Keypair } from '@stellar/stellar-sdk';
 
-// Wrap user transaction inside an outer Fee-Bump envelope
-const feeBumpTx = createFeeBumpTransaction({
-  innerTx: userTransactionXdr,
-  feeSource: relayerKeypair.publicKey(),
-  baseFee: '100',
-  signer: (tx) => tx.sign(relayerKeypair),
+// Backend Relayer Endpoint (e.g. Next.js API route or AWS Lambda)
+export async function POST(req: Request) {
+  const { innerTxXdr } = await req.json();
+  const relayerKeypair = Keypair.fromSecret(process.env.RELAYER_SECRET_KEY!);
+
+  // Wrap user's signed inner transaction with relayer as feeSource
+  const feeBumpTx = createFeeBumpTransaction({
+    innerTx: innerTxXdr,
+    feeSource: relayerKeypair.publicKey(),
+    baseFee: '100', // 100 stroops (0.00001 XLM)
+    signer: (tx) => tx.sign(relayerKeypair),
+  });
+
+  return Response.json({ feeBumpXdr: feeBumpTx.toXDR() });
+}`,
+    trustlineAuto: `import { useSendTransaction } from '@blue-stellar/react';
+
+const { sendTransactionAsync } = useSendTransaction();
+
+// Automatically detects missing trustlines and prepends changeTrust operation
+const result = await sendTransactionAsync({
+  xdr: paymentXdr,
+  autoPrependTrustline: {
+    assetCode: 'USDC',
+    assetIssuer: 'GA5ZSEJYB37JRC5AVCIA5MOP4RHTM335X2KGX3IHOJAPP5RE34K4KZVN',
+  },
+  // Seamlessly combine with zero-gas sponsorship!
+  sponsor: true,
 });`,
+    trustlineCore: `import { checkTrustlineStatus, ensureTrustline } from '@blue-stellar/core';
+
+// 1. Inspect trustline existence and reserve requirements
+const status = await checkTrustlineStatus({
+  client,
+  accountAddress: userAddress,
+  assetCode: 'USDC',
+  assetIssuer: 'GA5ZSEJYB37JRC5AVCIA5MOP4RHTM335X2KGX3IHOJAPP5RE34K4KZVN',
+});
+
+if (!status.hasTrustline) {
+  console.log('Trustline missing! Required base reserve: 0.5 XLM');
+
+  // 2. Automatically prepend changeTrust operation into the transaction envelope
+  const preparedXdr = await ensureTrustline({
+    client,
+    transactionXdr: originalXdr,
+    assetCode: 'USDC',
+    assetIssuer: 'GA5ZSEJYB37JRC5AVCIA5MOP4RHTM335X2KGX3IHOJAPP5RE34K4KZVN',
+  });
+}`,
     reactHooks: `import { useAccount, useBalance, useSendTransaction } from '@blue-stellar/react';
 
 export function WalletWidget() {
@@ -331,24 +389,127 @@ export function WalletWidget() {
                 <span className="p-1 bg-[#0052FF] text-white rounded-md border border-black"><ZapIcon size={14} /></span>
                 <h2 className="text-2xl font-black text-white uppercase tracking-tight">Zero-Gas Fee Sponsorship</h2>
               </div>
-              <p className="text-xs sm:text-sm text-slate-300 mb-4 leading-relaxed">
-                Stellar features protocol-level fee sponsorship via <code className="text-[#00F0FF] font-mono">FeeBumpTransaction</code>. The user signs their operation inner transaction, and your application relayer signs the outer envelope, paying the network fee so users pay $0.00 in XLM.
-              </p>
-
-              <div className="relative rounded-xl border-2 border-black bg-slate-950 overflow-hidden shadow-[3px_3px_0px_#000]">
-                <div className="flex items-center justify-between px-4 py-2 border-b border-slate-800 bg-black/40">
-                  <span className="text-[11px] font-mono font-bold text-slate-400 uppercase">fee-bump.ts</span>
-                  <button
-                    onClick={() => copyCode(CODE_SNIPPETS.feeBumpUsage, 4)}
-                    className="inline-flex items-center gap-1.5 text-xs font-mono font-bold uppercase px-2.5 py-1 bg-white text-black rounded hover:bg-slate-200 transition"
-                  >
-                    {copiedIndex === 4 ? <CheckIcon size={12} /> : <CopyIcon size={12} />}
-                    <span>{copiedIndex === 4 ? 'Copied' : 'Copy'}</span>
-                  </button>
+              <div className="space-y-3 text-xs sm:text-sm text-slate-300 mb-6 leading-relaxed">
+                <p>
+                  On Stellar, transactions require a base network fee paid in native XLM (minimum 100 stroops or 0.00001 XLM). For users onboarded through biometric passkeys or newly funded wallets, having 0 XLM is the #1 reason transactions fail.
+                </p>
+                <p>
+                  Blue implements protocol-level sponsorship via Stellar&apos;s native <code className="text-[#00F0FF] font-mono">FeeBumpTransaction</code> envelope (CAP-0015). Unlike other blockchains that require complicated smart contract paymasters or bundlers, Stellar supports fee sponsorship at the core consensus level:
+                </p>
+                <div className="p-4 rounded-xl bg-slate-950 border border-slate-800 space-y-2 font-mono text-xs text-slate-300">
+                  <div className="text-[#00F0FF] font-bold uppercase tracking-wider text-[11px]">[ How Zero-Gas Sponsorship Works ]</div>
+                  <div>1. User creates and signs their inner transaction with their Passkey or Wallet.</div>
+                  <div>2. Frontend sends the inner transaction to your backend relayer or sponsor endpoint.</div>
+                  <div>3. Relayer wraps the inner transaction in a FeeBump envelope and signs as <span className="text-white font-bold">feeSource</span>.</div>
+                  <div>4. Relayer submits to Stellar RPC. The network charges the relayer the 0.00001 XLM fee.</div>
+                  <div className="text-emerald-400 font-bold">✓ The end user pays exactly $0.00 in XLM gas fees.</div>
                 </div>
-                <pre className="p-4 text-xs font-mono text-slate-200 overflow-x-auto selection:bg-[#0052FF] selection:text-white">
-                  {CODE_SNIPPETS.feeBumpUsage}
-                </pre>
+              </div>
+
+              {/* Code Samples for Gasless */}
+              <div className="space-y-4">
+                <div>
+                  <h3 className="text-xs font-mono font-bold text-slate-300 uppercase mb-2">Frontend Usage (React Hook)</h3>
+                  <div className="relative rounded-xl border-2 border-black bg-slate-950 overflow-hidden shadow-[3px_3px_0px_#000]">
+                    <div className="flex items-center justify-between px-4 py-2 border-b border-slate-800 bg-black/40">
+                      <span className="text-[11px] font-mono font-bold text-slate-400 uppercase">frontend.tsx</span>
+                      <button
+                        onClick={() => copyCode(CODE_SNIPPETS.feeBumpUsage, 4)}
+                        className="inline-flex items-center gap-1.5 text-xs font-mono font-bold uppercase px-2.5 py-1 bg-white text-black rounded hover:bg-slate-200 transition"
+                      >
+                        {copiedIndex === 4 ? <CheckIcon size={12} /> : <CopyIcon size={12} />}
+                        <span>{copiedIndex === 4 ? 'Copied' : 'Copy'}</span>
+                      </button>
+                    </div>
+                    <pre className="p-4 text-xs font-mono text-slate-200 overflow-x-auto selection:bg-[#0052FF] selection:text-white">
+                      {CODE_SNIPPETS.feeBumpUsage}
+                    </pre>
+                  </div>
+                </div>
+
+                <div>
+                  <h3 className="text-xs font-mono font-bold text-slate-300 uppercase mb-2">Backend Relayer (Next.js / Node API Route)</h3>
+                  <div className="relative rounded-xl border-2 border-black bg-slate-950 overflow-hidden shadow-[3px_3px_0px_#000]">
+                    <div className="flex items-center justify-between px-4 py-2 border-b border-slate-800 bg-black/40">
+                      <span className="text-[11px] font-mono font-bold text-slate-400 uppercase">api/sponsor/route.ts</span>
+                      <button
+                        onClick={() => copyCode(CODE_SNIPPETS.feeBumpRelayer, 7)}
+                        className="inline-flex items-center gap-1.5 text-xs font-mono font-bold uppercase px-2.5 py-1 bg-white text-black rounded hover:bg-slate-200 transition"
+                      >
+                        {copiedIndex === 7 ? <CheckIcon size={12} /> : <CopyIcon size={12} />}
+                        <span>{copiedIndex === 7 ? 'Copied' : 'Copy'}</span>
+                      </button>
+                    </div>
+                    <pre className="p-4 text-xs font-mono text-slate-200 overflow-x-auto selection:bg-[#0052FF] selection:text-white">
+                      {CODE_SNIPPETS.feeBumpRelayer}
+                    </pre>
+                  </div>
+                </div>
+              </div>
+            </section>
+
+            {/* Automated Trustlines Section */}
+            <section id="trustlines" className="scroll-mt-24 rounded-2xl border-2 border-black bg-slate-900/90 p-6 sm:p-8 shadow-[6px_6px_0px_#000000]">
+              <div className="flex items-center gap-2 mb-2">
+                <span className="p-1 bg-[#0052FF] text-white rounded-md border border-black"><RefreshCwIcon size={14} /></span>
+                <h2 className="text-2xl font-black text-white uppercase tracking-tight">Automated Pre-Flight Trustlines</h2>
+              </div>
+              <div className="space-y-3 text-xs sm:text-sm text-slate-300 mb-6 leading-relaxed">
+                <p>
+                  In the Stellar network, accounts cannot hold or receive any asset other than native XLM (such as USDC, EURC, or custom Soroban tokens) without explicitly opening a <span className="text-white font-bold">Trustline</span> to the issuing account.
+                </p>
+                <p>
+                  If an application attempts to send USDC to an account that does not possess an established trustline, Stellar immediately rejects the payment with the fatal error code <code className="text-red-400 font-mono">op_no_trust</code>. Furthermore, each trustline requires a base reserve of <span className="text-white font-bold">0.5 XLM</span>, which can cause <code className="text-red-400 font-mono">op_low_reserve</code> if unfunded.
+                </p>
+                <div className="p-4 rounded-xl bg-slate-950 border border-slate-800 space-y-2 font-mono text-xs text-slate-300">
+                  <div className="text-[#00F0FF] font-bold uppercase tracking-wider text-[11px]">[ How Blue Solves This Automatically ]</div>
+                  <div>1. Blue conducts a pre-flight simulation before presenting the signing prompt.</div>
+                  <div>2. It inspects both the sender and receiver accounts for the target asset code and issuer.</div>
+                  <div>3. If the trustline is missing, Blue automatically prepends a <span className="text-white font-bold">changeTrust</span> operation.</div>
+                  <div>4. The trustline creation and token transfer execute atomically in a single transaction.</div>
+                  <div className="text-emerald-400 font-bold">✓ Tokens always arrive safely with zero failed transactions.</div>
+                </div>
+              </div>
+
+              {/* Code Samples for Trustlines */}
+              <div className="space-y-4">
+                <div>
+                  <h3 className="text-xs font-mono font-bold text-slate-300 uppercase mb-2">Automated React Pre-Flight</h3>
+                  <div className="relative rounded-xl border-2 border-black bg-slate-950 overflow-hidden shadow-[3px_3px_0px_#000]">
+                    <div className="flex items-center justify-between px-4 py-2 border-b border-slate-800 bg-black/40">
+                      <span className="text-[11px] font-mono font-bold text-slate-400 uppercase">auto-trustline.tsx</span>
+                      <button
+                        onClick={() => copyCode(CODE_SNIPPETS.trustlineAuto, 8)}
+                        className="inline-flex items-center gap-1.5 text-xs font-mono font-bold uppercase px-2.5 py-1 bg-white text-black rounded hover:bg-slate-200 transition"
+                      >
+                        {copiedIndex === 8 ? <CheckIcon size={12} /> : <CopyIcon size={12} />}
+                        <span>{copiedIndex === 8 ? 'Copied' : 'Copy'}</span>
+                      </button>
+                    </div>
+                    <pre className="p-4 text-xs font-mono text-slate-200 overflow-x-auto selection:bg-[#0052FF] selection:text-white">
+                      {CODE_SNIPPETS.trustlineAuto}
+                    </pre>
+                  </div>
+                </div>
+
+                <div>
+                  <h3 className="text-xs font-mono font-bold text-slate-300 uppercase mb-2">Programmatic Trustline Inspection (@blue-stellar/core)</h3>
+                  <div className="relative rounded-xl border-2 border-black bg-slate-950 overflow-hidden shadow-[3px_3px_0px_#000]">
+                    <div className="flex items-center justify-between px-4 py-2 border-b border-slate-800 bg-black/40">
+                      <span className="text-[11px] font-mono font-bold text-slate-400 uppercase">trustline-core.ts</span>
+                      <button
+                        onClick={() => copyCode(CODE_SNIPPETS.trustlineCore, 9)}
+                        className="inline-flex items-center gap-1.5 text-xs font-mono font-bold uppercase px-2.5 py-1 bg-white text-black rounded hover:bg-slate-200 transition"
+                      >
+                        {copiedIndex === 9 ? <CheckIcon size={12} /> : <CopyIcon size={12} />}
+                        <span>{copiedIndex === 9 ? 'Copied' : 'Copy'}</span>
+                      </button>
+                    </div>
+                    <pre className="p-4 text-xs font-mono text-slate-200 overflow-x-auto selection:bg-[#0052FF] selection:text-white">
+                      {CODE_SNIPPETS.trustlineCore}
+                    </pre>
+                  </div>
+                </div>
               </div>
             </section>
 

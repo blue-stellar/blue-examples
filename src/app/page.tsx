@@ -4,7 +4,6 @@ import React from 'react';
 import Link from 'next/link';
 import { Header } from '../components/Header';
 import { AccountOverview } from '../components/AccountOverview';
-import { TransferDemo } from '../components/TransferDemo';
 import { FeatureCards } from '../components/FeatureCards';
 import { useAccount } from '@blue-stellar/react';
 import { BlueConnectButton } from '@blue-stellar/ui';
@@ -70,9 +69,8 @@ export default function Home() {
           </div>
         </div>
 
-        {/* Interactive Account & Transfer Playground */}
+        {/* Active Connected Account Overview */}
         <AccountOverview />
-        <TransferDemo />
 
         {/* Streamlined Button Studio Showcase Card */}
         <div className="rounded-2xl border-2 border-black bg-slate-900/90 p-6 sm:p-8 shadow-[6px_6px_0px_#000000] mt-12">
