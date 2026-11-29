@@ -14,7 +14,7 @@ import { BlueTxPreviewModal } from '@blue-stellar/ui';
 import { createFeeBumpTransaction } from '@blue-stellar/core';
 import { ZapIcon, RefreshCwIcon, CheckCircleIcon, ExternalLinkIcon } from './Icons';
 
-const TESTNET_USDC_ISSUER = 'GBBD47IF6LWK7P7MDEVSCWR7DPUWV3NY3DTQEVFL4NAT4AQH3ZLLFLA5';
+const DEFAULT_USDC_ISSUER = 'GBBD47IF6LWK7P7MDEVSCWR7DPUWV3NY3DTQEVFL4NAT4AQH3ZLLFLA5';
 const DEFAULT_RECIPIENT = 'GA5ZSEJYB37JRC5AVCIA5MOP4RHTM335X2KGX3IHOJAPP5RE34K4KZVN';
 
 export function TransferDemo() {
@@ -54,14 +54,14 @@ export function TransferDemo() {
           sourceAccount = new Account(address, '1000');
         }
       } catch {
-        // Account may not be funded on testnet yet; use a placeholder sequence
+        // Fallback placeholder sequence for initial simulation
         sourceAccount = new Account(address, '1000');
       }
 
       const txAsset =
         assetType === 'XLM'
           ? Asset.native()
-          : new Asset('USDC', TESTNET_USDC_ISSUER);
+          : new Asset('USDC', DEFAULT_USDC_ISSUER);
 
       const tx = new TransactionBuilder(sourceAccount, {
         fee: '100',
@@ -110,7 +110,7 @@ export function TransferDemo() {
           autoTrustline && assetType === 'USDC'
             ? {
                 assetCode: 'USDC',
-                assetIssuer: TESTNET_USDC_ISSUER,
+                assetIssuer: DEFAULT_USDC_ISSUER,
               }
             : undefined,
         sponsor: isSponsored ? { sponsorSigner: demoSponsorSigner } : false,

@@ -25,7 +25,7 @@ export function ButtonCustomizer() {
   const { disconnect } = useDisconnect();
 
   // Customization States
-  const [label, setLabel] = useState('connect with passkey');
+  const [label, setLabel] = useState('CONNECT WITH PASSKEY');
   const [borderRadius, setBorderRadius] = useState<number>(0);
   const [borderWidth, setBorderWidth] = useState<number>(3);
   const [borderColor, setBorderColor] = useState<string>('#000000');
@@ -34,14 +34,14 @@ export function ButtonCustomizer() {
   const [bgColor, setBgColor] = useState<string>('#0052FF');
   const [textColor, setTextColor] = useState<string>('#FFFFFF');
   const [fontWeight, setFontWeight] = useState<number>(800);
-  const [textTransform, setTextTransform] = useState<'lowercase' | 'uppercase' | 'capitalize'>('lowercase');
+  const [textTransform, setTextTransform] = useState<'lowercase' | 'uppercase' | 'capitalize'>('uppercase');
   const [letterSpacing, setLetterSpacing] = useState<string>('-0.02em');
   const [size, setSize] = useState<'sm' | 'md' | 'lg' | 'xl'>('lg');
   const [fullWidth, setFullWidth] = useState<boolean>(false);
   const [hoverEffect, setHoverEffect] = useState<HoverEffect>('press');
   const [iconType, setIconType] = useState<IconType>('square');
   const [iconPosition, setIconPosition] = useState<'left' | 'right'>('left');
-  const [showNetworkBadge, setShowNetworkBadge] = useState<boolean>(true);
+  const [showNetworkBadge, setShowNetworkBadge] = useState<boolean>(false);
   const [stageBg, setStageBg] = useState<BackgroundStage>('blueprint');
   const [isSimulatedConnected, setIsSimulatedConnected] = useState<boolean>(false);
   const [isSimulatedLoading, setIsSimulatedLoading] = useState<boolean>(false);
@@ -63,7 +63,7 @@ export function ButtonCustomizer() {
         setBgColor('#0052FF');
         setTextColor('#FFFFFF');
         setFontWeight(800);
-        setTextTransform('lowercase');
+        setTextTransform('uppercase');
         setHoverEffect('press');
         setIconType('square');
         break;
@@ -89,7 +89,7 @@ export function ButtonCustomizer() {
         setBgColor('#00F0FF');
         setTextColor('#000000');
         setFontWeight(800);
-        setTextTransform('lowercase');
+        setTextTransform('uppercase');
         setHoverEffect('lift');
         setIconType('lightning');
         break;
@@ -102,7 +102,7 @@ export function ButtonCustomizer() {
         setBgColor('#0052FF');
         setTextColor('#FFFFFF');
         setFontWeight(600);
-        setTextTransform('capitalize');
+        setTextTransform('uppercase');
         setHoverEffect('none');
         setIconType('passkey');
         break;
@@ -371,11 +371,6 @@ export function ButtonCustomizer() {
                       {iconType !== 'none' && iconPosition === 'left' && renderIcon()}
                       <span>{label}</span>
                       {iconType !== 'none' && iconPosition === 'right' && renderIcon()}
-                      {showNetworkBadge && (
-                        <span className="text-[10px] px-1.5 py-0.5 bg-black/30 border border-current/20 font-mono font-bold tracking-wider uppercase ml-1">
-                          testnet
-                        </span>
-                      )}
                     </>
                   )}
                 </button>

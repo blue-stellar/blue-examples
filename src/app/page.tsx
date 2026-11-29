@@ -41,7 +41,7 @@ export default function Home() {
           {!isConnected && (
             <div className="flex items-center gap-4">
               <BlueConnectButton
-                label="connect with passkey"
+                label="CONNECT WITH PASSKEY"
                 theme={{
                   accentColor: '#0052FF',
                   borderColor: '#000000',
@@ -49,7 +49,7 @@ export default function Home() {
                   borderRadius: '0px',
                   boxShadow: '4px 4px 0px #000000',
                   fontWeight: 900,
-                  textTransform: 'lowercase',
+                  textTransform: 'uppercase',
                 }}
               />
               <span className="text-xs font-mono text-slate-500 uppercase tracking-wider hidden sm:inline-block">

@@ -15,7 +15,7 @@ export function AccountOverview() {
     watch: true,
   });
 
-  // Watch testnet USDC balance
+  // Watch USDC balance
   const { data: usdcBalance, isLoading: isUsdcLoading } = useBalance({
     assetCode: 'USDC',
     assetIssuer: 'GBBD47IF6LWK7P7MDEVSCWR7DPUWV3NY3DTQEVFL4NAT4AQH3ZLLFLA5',
