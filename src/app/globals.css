@@ -107,7 +107,7 @@ pre::-webkit-scrollbar-thumb {
   display: flex !important;
   align-items: center !important;
   justify-content: center !important;
-  z-index: 99999 !important;
+  z-index: 990 !important;
   margin: 0 !important;
   padding: 16px !important;
   box-sizing: border-box !important;
@@ -118,6 +118,14 @@ pre::-webkit-scrollbar-thumb {
   position: relative !important;
   max-height: calc(100vh - 32px) !important;
   overflow-y: auto !important;
+}
+
+/* External Wallet Modals (Stellar Wallets Kit) Higher Layering */
+.fixed.z-\[999\],
+[class*="swk-"],
+div:has(> [class*="swk-"]),
+div:has(> [class*="stellar-wallets"]) {
+  z-index: 100000 !important;
 }
 
 @media (prefers-reduced-motion: reduce) {
