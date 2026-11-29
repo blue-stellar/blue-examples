@@ -1,0 +1,64 @@
+name: CI
+
+on:
+  push:
+    branches: [main, master, dev]
+  pull_request:
+    branches: [main, master, dev]
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout blue-examples
+        uses: actions/checkout@v4
+        with:
+          path: blue-examples
+
+      - name: Checkout blue-core
+        uses: actions/checkout@v4
+        with:
+          repository: blue-stellar/blue-core
+          path: blue-core
+
+      - name: Checkout blue-passkey
+        uses: actions/checkout@v4
+        with:
+          repository: blue-stellar/blue-passkey
+          path: blue-passkey
+
+      - name: Checkout blue-react
+        uses: actions/checkout@v4
+        with:
+          repository: blue-stellar/blue-react
+          path: blue-react
+
+      - name: Checkout blue-ui
+        uses: actions/checkout@v4
+        with:
+          repository: blue-stellar/blue-ui
+          path: blue-ui
+
+      - name: Install pnpm
+        uses: pnpm/action-setup@v4
+        with:
+          version: 11
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - name: Build sibling packages
+        run: |
+          cd blue-core && pnpm install --frozen-lockfile=false && pnpm build && cd ..
+          cd blue-passkey && pnpm install --frozen-lockfile=false && pnpm build && cd ..
+          cd blue-react && pnpm install --frozen-lockfile=false && pnpm build && cd ..
+          cd blue-ui && pnpm install --frozen-lockfile=false && pnpm build && cd ..
+
+      - name: Install dependencies and build showcase
+        run: |
+          cd blue-examples
+          pnpm install --frozen-lockfile=false
+          pnpm typecheck
+          pnpm build
