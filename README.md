@@ -10,6 +10,15 @@ Interactive Next.js App Router showcase application demonstrating the complete P
 4. **Reactive Ledger State (`@blue-stellar/react`)**: Real-time balance polling and automatic query cache invalidation on transaction settlement.
 5. **Drop-in UI Components (`@blue-stellar/ui`)**: Accessible two-tier connect modal and transaction simulation preview modal.
 
+## Deploying to Vercel
+
+`blue-examples` is configured for **zero-config deployment on Vercel**.
+
+1. Go to your [Vercel Dashboard](https://vercel.com/new).
+2. Click **Import Repository** and select `blue-stellar/blue-examples`.
+3. Keep default settings (Vercel automatically detects [`vercel.json`](./vercel.json), resolves sibling dependencies, builds packages, and deploys the Next.js frontend).
+4. Click **Deploy**.
+
 ## Getting Started
 
 ### Local Development
