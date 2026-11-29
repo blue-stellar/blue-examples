@@ -124,12 +124,12 @@ export function TransferDemo() {
   };
 
   return (
-    <div className="rounded-2xl border border-slate-800 bg-slate-900/50 p-6 backdrop-blur-sm shadow-xl mt-6">
+    <div className="neo-panel p-6 mt-8">
       <div className="mb-6">
         <h3 className="text-lg font-semibold text-white flex items-center gap-2">
-          <span>⚡</span> Payment & Sponsorship Playground
+          Payment & Sponsorship Playground
         </h3>
-        <p className="text-xs text-slate-400 mt-1">
+        <p className="text-sm text-slate-600 mt-1">
           Demonstrates gasless fee-bump envelope wrapping and pre-flight trustline guarantees.
         </p>
       </div>
@@ -205,7 +205,7 @@ export function TransferDemo() {
             />
             <div>
               <span className="text-xs font-semibold text-slate-200 group-hover:text-blue-400 transition flex items-center gap-1.5">
-                <span>⚡</span> Sponsor Gas via Fee-Bump (User Pays $0.00)
+                Sponsor Gas via Fee-Bump (User Pays $0.00)
               </span>
               <p className="text-[11px] text-slate-400">
                 Wraps transaction in an outer FeeBump envelope signed by application relayer.
@@ -223,7 +223,7 @@ export function TransferDemo() {
               />
               <div>
                 <span className="text-xs font-semibold text-slate-200 group-hover:text-blue-400 transition flex items-center gap-1.5">
-                  <span>🔄</span> Pre-Flight Auto-Trustline Prepend
+                Pre-Flight Auto-Trustline Prepend
                 </span>
                 <p className="text-[11px] text-slate-400">
                   Prepend changeTrust operation if destination or sender lacks USDC trustline.
@@ -263,7 +263,7 @@ export function TransferDemo() {
         <button
           type="submit"
           disabled={isPending}
-          className="w-full py-3 px-4 rounded-xl bg-gradient-to-r from-blue-600 to-blue-500 hover:from-blue-500 hover:to-blue-400 text-white font-semibold text-sm transition shadow-lg shadow-blue-500/25 disabled:opacity-50 disabled:cursor-not-allowed"
+          className="neo-button w-full py-3 px-4 text-white font-bold text-sm transition disabled:opacity-50 disabled:cursor-not-allowed"
         >
           {isPending ? 'Processing Transaction...' : 'Preview & Sign Transaction'}
         </button>

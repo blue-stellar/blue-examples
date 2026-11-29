@@ -30,7 +30,7 @@ export function AccountOverview() {
 
   if (!isConnected || !address) {
     return (
-      <div className="rounded-2xl border border-slate-800 bg-slate-900/50 p-8 text-center backdrop-blur-sm">
+      <div className="neo-panel p-8 text-center">
         <div className="w-16 h-16 rounded-full bg-blue-500/10 border border-blue-500/20 text-blue-400 mx-auto flex items-center justify-center mb-4">
           <svg className="w-8 h-8" fill="none" stroke="currentColor" viewBox="0 0 24 24">
             <path
@@ -52,7 +52,7 @@ export function AccountOverview() {
   const isPasskey = connector?.type === 'passkey';
 
   return (
-    <div className="rounded-2xl border border-slate-800 bg-slate-900/50 p-6 backdrop-blur-sm shadow-xl">
+    <div className="neo-panel p-6">
       <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 pb-6 border-b border-slate-800">
         <div>
           <div className="flex items-center gap-2 mb-1">
@@ -61,11 +61,11 @@ export function AccountOverview() {
             </span>
             {isPasskey ? (
               <span className="inline-flex items-center gap-1 text-xs px-2.5 py-0.5 rounded-full bg-blue-500/15 text-blue-400 border border-blue-500/30 font-medium">
-                <span>🔑</span> Passkey Smart Account
+                <span className="neo-kicker">PASSKEY</span> Smart Account
               </span>
             ) : (
               <span className="inline-flex items-center gap-1 text-xs px-2.5 py-0.5 rounded-full bg-emerald-500/15 text-emerald-400 border border-emerald-500/30 font-medium">
-                <span>👛</span> {connector?.name || 'Extension Wallet'}
+                <span className="neo-kicker">WALLET</span> {connector?.name || 'Extension Wallet'}
               </span>
             )}
           </div>

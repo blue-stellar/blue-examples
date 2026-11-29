@@ -12,25 +12,24 @@ export default function Home() {
   const { isConnected } = useAccount();
 
   return (
-    <div className="min-h-screen flex flex-col bg-slate-950 text-slate-100">
+    <div className="neo-page min-h-screen flex flex-col">
       <Header />
 
       <main className="flex-1 max-w-5xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-10 sm:py-14">
         {/* Hero Section */}
-        <div className="text-center max-w-3xl mx-auto mb-10">
-          <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-blue-500/10 border border-blue-500/20 text-blue-400 text-xs font-semibold mb-4 shadow-inner">
-            <span className="w-2 h-2 rounded-full bg-blue-400 animate-pulse" />
-            Project Blue • Stellar Developer Experience
+        <div className="max-w-3xl mb-12">
+          <div className="neo-kicker inline-flex items-center gap-2 px-3 py-2 bg-white border-2 border-black mb-5 shadow-[3px_3px_0_#171717]">
+            <span className="w-2 h-2 bg-blue-600" />
+            Project Blue / Stellar Developer Experience
           </div>
-          <h1 className="text-3xl sm:text-5xl font-extrabold tracking-tight text-white mb-4">
-            Web3 Onboarding on Stellar, <br />
-            <span className="bg-gradient-to-r from-blue-400 via-cyan-400 to-indigo-400 bg-clip-text text-transparent">
-              Simplified for Everyone.
+          <h1 className="text-4xl sm:text-6xl font-black tracking-[-0.06em] leading-[0.98] text-black mb-5">
+            Build on Stellar.<br />
+            <span className="text-blue-600">
+              Skip the friction.
             </span>
           </h1>
-          <p className="text-sm sm:text-base text-slate-400 max-w-2xl mx-auto mb-6 leading-relaxed">
-            Biometric WebAuthn passkeys, zero-gas fee sponsorships, automated trustlines, and reactive
-            Soroban state — packaged into standard, composable TypeScript libraries.
+          <p className="text-base sm:text-lg text-stone-700 max-w-2xl mb-7 leading-relaxed">
+            Passkeys, sponsored fees, automatic trustlines, and reactive Soroban state in composable TypeScript packages.
           </p>
 
           {!isConnected && (
@@ -49,9 +48,9 @@ export default function Home() {
       </main>
 
       {/* Footer */}
-      <footer className="border-t border-slate-900 bg-slate-950/80 py-8 text-center text-xs text-slate-400">
+      <footer className="border-t-2 border-black bg-[#f5f3ed] py-8 text-center text-xs text-stone-700">
         <div className="max-w-7xl mx-auto px-4 flex flex-col sm:flex-row items-center justify-between gap-4">
-          <p>Project Blue — Open Source Stellar & Soroban SDK</p>
+          <p>Project Blue / Open Source Stellar & Soroban SDK</p>
           <div className="flex items-center gap-6">
             <a
               href="https://stellar.org"

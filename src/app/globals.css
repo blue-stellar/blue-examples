@@ -5,13 +5,133 @@
 @import '@blue-stellar/ui/styles.css';
 
 :root {
-  --background: #0f172a;
-  --foreground: #f8fafc;
+  --background: #f5f3ed;
+  --foreground: #171717;
+  --blue: #2457ff;
+  --ink: #171717;
+}
+
+html,
+body {
+  min-height: 100%;
 }
 
 body {
   color: var(--foreground);
   background: var(--background);
-  font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
-  min-height: 100vh;
+  font-family: Arial, Helvetica, sans-serif;
+}
+
+.neo-page {
+  --blue-primary: #2457ff;
+  --blue-primary-hover: #1746e8;
+  --blue-bg: #f5f3ed;
+  --blue-card-bg: #ffffff;
+  --blue-text: #171717;
+  --blue-text-muted: #55534e;
+  --blue-border: #171717;
+  --blue-radius: 2px;
+  --blue-sponsor-bg: #dce4ff;
+  --blue-sponsor-text: #173aa4;
+  background-color: var(--background);
+  background-image: radial-gradient(#17171718 0.7px, transparent 0.7px);
+  background-size: 16px 16px;
+  color: var(--ink);
+}
+
+.neo-page .text-white,
+.neo-page .text-slate-100,
+.neo-page .text-slate-200 { color: var(--ink); }
+.neo-page .text-slate-300,
+.neo-page .text-slate-400,
+.neo-page .text-slate-500 { color: #55534e; }
+.neo-page .text-blue-400,
+.neo-page .text-blue-300,
+.neo-page .text-emerald-400 { color: var(--blue); }
+.neo-page .bg-slate-950,
+.neo-page .bg-slate-900,
+.neo-page .bg-slate-800 { background-color: var(--background); }
+.neo-page .bg-slate-950\/80,
+.neo-page .bg-slate-950\/60,
+.neo-page .bg-slate-950\/50,
+.neo-page .bg-slate-950\/40,
+.neo-page .bg-slate-900\/80,
+.neo-page .bg-slate-900\/60,
+.neo-page .bg-slate-900\/50,
+.neo-page .bg-slate-900\/40,
+.neo-page .bg-slate-800\/60,
+.neo-page .bg-slate-800\/40 { background-color: #fff; }
+.neo-page .border-slate-900,
+.neo-page .border-slate-800,
+.neo-page .border-slate-800\/80,
+.neo-page .border-slate-700,
+.neo-page .border-slate-700\/50 { border-color: var(--ink); }
+.neo-page .rounded-2xl,
+.neo-page .rounded-xl,
+.neo-page .rounded-lg,
+.neo-page .rounded-md { border-radius: 2px; }
+.neo-page .shadow-xl,
+.neo-page .shadow-lg { box-shadow: 5px 5px 0 var(--ink); }
+.neo-page .backdrop-blur-sm,
+.neo-page .backdrop-blur-md { backdrop-filter: none; }
+.neo-page button,
+.neo-page input,
+.neo-page a { transition: transform 120ms ease, background-color 120ms ease, color 120ms ease; }
+.neo-page button:active { transform: translate(2px, 2px); }
+.neo-page input { border: 2px solid var(--ink); border-radius: 2px; background: #fff; color: var(--ink); }
+.neo-page input:focus { outline: 3px solid var(--blue); outline-offset: 2px; }
+.neo-page input::placeholder { color: #6b6964; }
+.neo-page .bg-blue-600,
+.neo-page .bg-blue-500 { background-color: var(--blue); }
+.neo-page .bg-blue-600\/20,
+.neo-page .bg-blue-500\/10,
+.neo-page .bg-blue-500\/15 { background-color: #dce4ff; }
+.neo-page .border-blue-500,
+.neo-page .border-blue-500\/30,
+.neo-page .border-blue-500\/20 { border-color: var(--blue); }
+.neo-page .hover\:bg-slate-900\/60:hover,
+.neo-page .hover\:bg-slate-900\/60:hover,
+.neo-page .hover\:bg-slate-800:hover { background-color: #fff; }
+
+.neo-header {
+  border-bottom: 2px solid var(--ink);
+  background: #f5f3ed;
+}
+.neo-header-mark {
+  width: 38px;
+  height: 38px;
+  display: grid;
+  place-items: center;
+  border: 2px solid var(--ink);
+  background: var(--blue);
+  color: white;
+  box-shadow: 3px 3px 0 var(--ink);
+  font-weight: 900;
+  font-size: 20px;
+}
+.neo-panel {
+  border: 2px solid var(--ink);
+  border-radius: 2px;
+  background: #fff;
+  box-shadow: 6px 6px 0 var(--ink);
+}
+.neo-button {
+  border: 2px solid var(--ink);
+  border-radius: 2px;
+  background: var(--blue);
+  color: white;
+  box-shadow: 3px 3px 0 var(--ink);
+}
+.neo-button:hover { background: #1746e8; }
+.neo-page .blue-btn {
+  border: 2px solid var(--ink);
+  border-radius: 2px;
+  box-shadow: 3px 3px 0 var(--ink);
+  font-weight: 700;
+}
+.neo-page .blue-btn-outline { background: #fff; }
+.neo-kicker { font: 700 11px/1.2 ui-monospace, SFMono-Regular, Menlo, monospace; letter-spacing: .08em; text-transform: uppercase; }
+
+@media (prefers-reduced-motion: reduce) {
+  .neo-page *, .neo-page *::before, .neo-page *::after { transition-duration: 0.01ms !important; }
 }
