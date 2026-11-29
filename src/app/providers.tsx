@@ -28,7 +28,7 @@ export function Providers({ children }: { children: ReactNode }) {
         new PasskeyConnector({
           id: 'passkey',
           name: 'Passkey Smart Account',
-          rpName: 'Blue Stellar Demo',
+          rpName: 'blue',
           networkPassphrase: Networks.TESTNET,
         }),
         new StellarWalletsKitAdapter({

@@ -3,8 +3,11 @@ import './globals.css';
 import { Providers } from './providers';
 
 export const metadata: Metadata = {
-  title: 'Project Blue | Stellar & Soroban Frontend SDK Demo',
-  description: 'Interactive showcase of Project Blue: WebAuthn Passkeys, fee sponsorship, auto-trustlines, and reactive hooks on Stellar.',
+  title: 'blue',
+  description: 'blue: webauthn passkeys, zero-gas fee sponsorships, automated trustlines, and reactive state on stellar.',
+  icons: {
+    icon: '/icon.svg',
+  },
 };
 
 export default function RootLayout({

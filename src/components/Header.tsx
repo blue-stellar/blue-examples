@@ -2,21 +2,19 @@
 
 import React from 'react';
 import { BlueConnectButton } from '@blue-stellar/ui';
+import { BlueLogo } from './BlueLogo';
 
 export function Header() {
   return (
-    <header className="neo-header sticky top-0 z-40">
+    <header className="border-b-2 border-black bg-slate-950/90 backdrop-blur-md sticky top-0 z-40">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between">
         <div className="flex items-center gap-3">
-          <div className="neo-header-mark">B</div>
-          <div>
-            <div className="flex items-center gap-2">
-              <span className="font-bold text-lg text-white tracking-tight">Project Blue</span>
-              <span className="neo-kicker text-[10px] px-2 py-1 bg-white text-blue-700 border-2 border-black font-bold">
-                TESTNET
-              </span>
-            </div>
-            <p className="text-xs text-stone-600 hidden sm:block">Stellar & Soroban SDK</p>
+          <BlueLogo size={28} shadowOffset={3} animated />
+          <div className="flex items-center gap-2.5">
+            <span className="font-black text-2xl tracking-tighter text-white lowercase">blue</span>
+            <span className="text-[10px] uppercase font-mono px-2 py-0.5 bg-[#0052FF] text-white border-2 border-black shadow-[2px_2px_0px_#000] font-bold tracking-wider">
+              testnet
+            </span>
           </div>
         </div>
 
@@ -25,11 +23,22 @@ export function Header() {
             href="https://github.com/blue-stellar"
             target="_blank"
             rel="noreferrer"
-            className="text-xs text-stone-700 hover:text-blue-700 transition hidden md:inline-flex items-center gap-1 font-bold underline underline-offset-4"
+            className="text-xs text-slate-300 hover:text-white transition hidden md:inline-flex items-center gap-1 font-mono font-bold uppercase tracking-wider"
           >
-            GitHub
+            [ github ]
           </a>
-          <BlueConnectButton label="Connect Stellar" />
+          <BlueConnectButton
+            label="connect"
+            theme={{
+              accentColor: '#0052FF',
+              borderColor: '#000000',
+              borderWidth: '2px',
+              borderRadius: '0px',
+              boxShadow: '3px 3px 0px #000000',
+              fontWeight: 800,
+              textTransform: 'lowercase',
+            }}
+          />
         </div>
       </div>
     </header>
