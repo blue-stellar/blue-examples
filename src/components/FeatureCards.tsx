@@ -67,7 +67,7 @@ export function FeatureCards() {
             className="neo-panel p-5 hover:-translate-y-1 transition group"
           >
             <div className="flex items-center justify-between mb-3">
-              <span className="neo-kicker px-2 py-2 bg-[#dce4ff] border-2 border-black text-blue-800">
+              <span className={`neo-kicker px-2 py-2 border-2 border-black text-black ${i === 1 || i === 4 ? 'bg-[#ffd83d]' : 'bg-[#dce4ff]'}`}>
                 {f.icon}
               </span>
               <span className="text-[10px] font-mono text-blue-800 bg-[#dce4ff] px-2 py-1 border border-black font-bold">

@@ -10,6 +10,25 @@ Interactive Next.js App Router showcase application demonstrating the complete P
 4. **Reactive Ledger State (`@blue-stellar/react`)**: Real-time balance polling and automatic query cache invalidation on transaction settlement.
 5. **Drop-in UI Components (`@blue-stellar/ui`)**: Accessible two-tier connect modal and transaction simulation preview modal.
 
+The interactive connect playground on the home page previews button labels, modal titles, accent colors, and corner radius. The same options are available through `BlueConnectButton`:
+
+```tsx
+<BlueConnectButton
+  label="Connect wallet"
+  modalTitle="Choose a wallet"
+  theme={{
+    accentColor: '#2457ff',
+    accentColorForeground: '#ffffff',
+    backgroundColor: '#ffffff',
+    color: '#171717',
+    borderColor: '#171717',
+    borderRadius: 2,
+  }}
+/>
+```
+
+`StellarWalletsKitAdapter` loads Stellar Wallets Kit's default wallet modules when no custom module list is supplied. Pass `modules` to configure a specific wallet set.
+
 ## Deploying to Vercel
 
 `blue-examples` is configured for **zero-config deployment on Vercel**.

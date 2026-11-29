@@ -5,6 +5,7 @@ import { Header } from '../components/Header';
 import { AccountOverview } from '../components/AccountOverview';
 import { TransferDemo } from '../components/TransferDemo';
 import { FeatureCards } from '../components/FeatureCards';
+import { ConnectPlayground } from '../components/ConnectPlayground';
 import { useAccount } from '@blue-stellar/react';
 import { BlueConnectButton } from '@blue-stellar/ui';
 
@@ -19,7 +20,7 @@ export default function Home() {
         {/* Hero Section */}
         <div className="max-w-3xl mb-12">
           <div className="neo-kicker inline-flex items-center gap-2 px-3 py-2 bg-white border-2 border-black mb-5 shadow-[3px_3px_0_#171717]">
-            <span className="w-2 h-2 bg-blue-600" />
+            <span className="w-2 h-2 bg-[#ffd83d] border border-black" />
             Project Blue / Stellar Developer Experience
           </div>
           <h1 className="text-4xl sm:text-6xl font-black tracking-[-0.06em] leading-[0.98] text-black mb-5">
@@ -42,6 +43,8 @@ export default function Home() {
         {/* Interactive Account & Transfer Playground */}
         <AccountOverview />
         <TransferDemo />
+
+        <ConnectPlayground />
 
         {/* Feature Highlights Grid */}
         <FeatureCards />

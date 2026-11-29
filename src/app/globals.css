@@ -83,6 +83,7 @@ body {
 .neo-page input::placeholder { color: #6b6964; }
 .neo-page .bg-blue-600,
 .neo-page .bg-blue-500 { background-color: var(--blue); }
+.neo-page .blue-btn-primary { color: var(--blue-accent-foreground, #fff); }
 .neo-page .bg-blue-600\/20,
 .neo-page .bg-blue-500\/10,
 .neo-page .bg-blue-500\/15 { background-color: #dce4ff; }
