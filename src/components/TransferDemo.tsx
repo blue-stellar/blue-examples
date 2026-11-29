@@ -127,11 +127,14 @@ export function TransferDemo() {
   return (
     <div className="rounded-2xl border-2 border-black bg-slate-900/90 p-5 sm:p-6 shadow-[6px_6px_0px_#000000] mt-8 backdrop-blur-sm">
       <div className="mb-6">
-        <h3 className="text-xl font-black text-white flex items-center gap-2 uppercase tracking-tight">
-          <ZapIcon size={20} className="text-[#0052FF]" /> Payment &amp; Sponsorship Playground
+        <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-[#0052FF]/10 border border-[#0052FF]/30 text-[#0052FF] font-mono text-xs font-bold uppercase tracking-wider mb-2">
+          [ live transaction simulator ]
+        </div>
+        <h3 className="text-xl sm:text-2xl font-black text-white flex items-center gap-2 uppercase tracking-tight">
+          <ZapIcon size={20} className="text-[#0052FF]" /> Zero-Gas Payment &amp; Auto-Trustline Demo
         </h3>
-        <p className="text-xs sm:text-sm text-slate-300 mt-1">
-          Demonstrates gasless fee-bump envelope wrapping and pre-flight trustline guarantees on Stellar.
+        <p className="text-xs sm:text-sm text-slate-300 mt-1.5 leading-relaxed">
+          Test Blue&apos;s two core transaction superpowers: <strong>Gasless Fee Sponsorship</strong> (your dApp relayer pays the network fee so users pay $0.00 gas) and <strong>Pre-Flight Trustlines</strong> (automatically creates missing asset trustlines so tokens never fail to arrive).
         </p>
       </div>
 
