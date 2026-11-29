@@ -1,5 +1,7 @@
 # blue-examples
 
+> **Live Demo**: [https://blue.izuaba.xyz/](https://blue.izuaba.xyz/)
+
 Interactive Next.js App Router showcase application demonstrating the complete Project Blue developer experience on Stellar & Soroban.
 
 ## Featured Primitives

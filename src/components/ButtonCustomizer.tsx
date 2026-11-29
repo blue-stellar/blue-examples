@@ -232,56 +232,56 @@ export function ButtonCustomizer() {
   const isRealOrSimConnected = isConnected || isSimulatedConnected;
 
   return (
-    <section className="mt-14 border-2 border-black bg-slate-900/90 shadow-[6px_6px_0px_#000000] p-6 sm:p-8">
+    <section className="mt-14 rounded-2xl border-2 border-black bg-slate-900/90 shadow-[6px_6px_0px_#000000] p-5 sm:p-8 backdrop-blur-sm">
       {/* Header */}
       <div className="flex flex-col md:flex-row md:items-end justify-between gap-4 pb-6 border-b-2 border-black">
         <div>
           <div className="flex items-center gap-2 mb-2">
             <BlueLogo size={18} shadowOffset={2} />
-            <span className="font-mono text-xs uppercase font-black tracking-widest text-[#0052FF] bg-[#0052FF]/10 border border-[#0052FF]/30 px-2 py-0.5">
-              Live Preview & Customizer
+            <span className="font-mono text-xs uppercase font-black tracking-widest text-[#0052FF] bg-[#0052FF]/10 border border-[#0052FF]/30 px-2.5 py-0.5 rounded-full">
+              Live Preview &amp; Customizer
             </span>
           </div>
           <h2 className="text-2xl sm:text-3xl font-black text-white tracking-tight uppercase">
             Button Studio
           </h2>
-          <p className="text-xs sm:text-sm text-slate-400 mt-1 max-w-xl">
+          <p className="text-xs sm:text-sm text-slate-300 mt-1 max-w-xl">
             Design, test, and export your connect button with full neo-brutalist geometry, hard drop shadows, custom palettes, and interactive states.
           </p>
         </div>
 
         {/* Quick Presets */}
         <div className="flex flex-wrap items-center gap-1.5">
-          <span className="text-[11px] font-mono text-slate-400 uppercase font-bold mr-1">
+          <span className="text-[11px] font-mono text-slate-300 uppercase font-bold mr-1">
             Presets:
           </span>
           <button
             onClick={() => applyPreset('neo-brutalist')}
-            className="text-xs px-2.5 py-1 font-mono font-bold uppercase bg-[#0052FF] text-white border-2 border-black shadow-[2px_2px_0px_#000] hover:-translate-x-0.5 hover:-translate-y-0.5 transition"
+            className="text-xs px-2.5 py-1 font-mono font-bold uppercase rounded-lg bg-[#0052FF] text-white border-2 border-black shadow-[2px_2px_0px_#000] hover:-translate-x-0.5 hover:-translate-y-0.5 transition"
           >
             Brutalist Blue
           </button>
           <button
             onClick={() => applyPreset('neo-stark')}
-            className="text-xs px-2.5 py-1 font-mono font-bold uppercase bg-white text-black border-2 border-black shadow-[2px_2px_0px_#000] hover:-translate-x-0.5 hover:-translate-y-0.5 transition"
+            className="text-xs px-2.5 py-1 font-mono font-bold uppercase rounded-lg bg-white text-black border-2 border-black shadow-[2px_2px_0px_#000] hover:-translate-x-0.5 hover:-translate-y-0.5 transition"
           >
             Stark Mono
           </button>
           <button
             onClick={() => applyPreset('cyber-neon')}
-            className="text-xs px-2.5 py-1 font-mono font-bold uppercase bg-[#00F0FF] text-black border-2 border-black shadow-[2px_2px_0px_#000] hover:-translate-x-0.5 hover:-translate-y-0.5 transition"
+            className="text-xs px-2.5 py-1 font-mono font-bold uppercase rounded-lg bg-[#00F0FF] text-black border-2 border-black shadow-[2px_2px_0px_#000] hover:-translate-x-0.5 hover:-translate-y-0.5 transition"
           >
             Cyber Neon
           </button>
           <button
             onClick={() => applyPreset('modern-pill')}
-            className="text-xs px-2.5 py-1 font-mono font-medium rounded-full bg-slate-800 text-slate-200 border border-slate-700 hover:bg-slate-700 transition"
+            className="text-xs px-3 py-1 font-mono font-medium rounded-full bg-slate-800 text-slate-200 border-2 border-black shadow-[2px_2px_0px_#000] hover:bg-slate-700 transition"
           >
             Pill
           </button>
           <button
             onClick={() => applyPreset('minimal-wire')}
-            className="text-xs px-2.5 py-1 font-mono font-bold uppercase bg-transparent text-white border-2 border-white hover:bg-white hover:text-black transition"
+            className="text-xs px-2.5 py-1 font-mono font-bold uppercase rounded-lg bg-transparent text-white border-2 border-white hover:bg-white hover:text-black transition"
           >
             Wireframe
           </button>
@@ -293,13 +293,13 @@ export function ButtonCustomizer() {
         {/* Left: Interactive Stage (5 Cols) */}
         <div className="lg:col-span-5 flex flex-col gap-6">
           <div className="flex items-center justify-between">
-            <span className="text-xs font-mono font-bold uppercase text-slate-400">
+            <span className="text-xs font-mono font-bold uppercase text-slate-300">
               Interactive Canvas
             </span>
-            <div className="flex items-center gap-1 bg-black/60 p-1 border border-slate-800">
+            <div className="flex items-center gap-1 bg-black/60 p-1 rounded-lg border-2 border-black">
               <button
                 onClick={() => setStageBg('blueprint')}
-                className={`text-[10px] font-mono px-2 py-0.5 font-bold uppercase transition ${
+                className={`text-[10px] font-mono px-2 py-0.5 font-bold uppercase rounded transition ${
                   stageBg === 'blueprint' ? 'bg-[#0052FF] text-white' : 'text-slate-400 hover:text-white'
                 }`}
               >
@@ -307,7 +307,7 @@ export function ButtonCustomizer() {
               </button>
               <button
                 onClick={() => setStageBg('paper')}
-                className={`text-[10px] font-mono px-2 py-0.5 font-bold uppercase transition ${
+                className={`text-[10px] font-mono px-2 py-0.5 font-bold uppercase rounded transition ${
                   stageBg === 'paper' ? 'bg-[#0052FF] text-white' : 'text-slate-400 hover:text-white'
                 }`}
               >
@@ -315,7 +315,7 @@ export function ButtonCustomizer() {
               </button>
               <button
                 onClick={() => setStageBg('dark')}
-                className={`text-[10px] font-mono px-2 py-0.5 font-bold uppercase transition ${
+                className={`text-[10px] font-mono px-2 py-0.5 font-bold uppercase rounded transition ${
                   stageBg === 'dark' ? 'bg-[#0052FF] text-white' : 'text-slate-400 hover:text-white'
                 }`}
               >
@@ -326,7 +326,7 @@ export function ButtonCustomizer() {
 
           {/* Stage Box */}
           <div
-            className={`relative min-h-[300px] border-2 border-black flex flex-col items-center justify-center p-8 transition-colors ${
+            className={`relative min-h-[300px] rounded-xl border-2 border-black flex flex-col items-center justify-center p-6 sm:p-8 transition-colors ${
               stageBg === 'blueprint'
                 ? 'bg-[#060e22] bg-[radial-gradient(#1e3a8a_1px,transparent_1px)] [background-size:16px_16px]'
                 : stageBg === 'paper'
@@ -407,8 +407,8 @@ export function ButtonCustomizer() {
           </div>
 
           {/* Simulation Controls */}
-          <div className="p-4 bg-slate-950/60 border border-slate-800 flex flex-wrap items-center justify-between gap-3 text-xs">
-            <span className="font-mono text-slate-400 font-bold uppercase">Simulate State:</span>
+          <div className="p-4 bg-slate-950/80 rounded-xl border-2 border-black flex flex-wrap items-center justify-between gap-3 text-xs shadow-[3px_3px_0px_#000]">
+            <span className="font-mono text-slate-300 font-bold uppercase">Simulate State:</span>
             <div className="flex items-center gap-2">
               <button
                 type="button"
@@ -416,10 +416,10 @@ export function ButtonCustomizer() {
                   setIsSimulatedLoading(false);
                   setIsSimulatedConnected(false);
                 }}
-                className={`px-2.5 py-1 font-mono uppercase font-bold border ${
+                className={`px-2.5 py-1 font-mono uppercase font-bold rounded-lg border-2 border-black shadow-[2px_2px_0px_#000] transition ${
                   !isRealOrSimConnected && !isSimulatedLoading
-                    ? 'bg-slate-700 text-white border-slate-500'
-                    : 'bg-transparent text-slate-400 border-slate-800 hover:text-white'
+                    ? 'bg-slate-700 text-white'
+                    : 'bg-slate-900 text-slate-300 hover:text-white'
                 }`}
               >
                 Disconnected
@@ -430,10 +430,10 @@ export function ButtonCustomizer() {
                   setIsSimulatedLoading(!isSimulatedLoading);
                   setIsSimulatedConnected(false);
                 }}
-                className={`px-2.5 py-1 font-mono uppercase font-bold border ${
+                className={`px-2.5 py-1 font-mono uppercase font-bold rounded-lg border-2 border-black shadow-[2px_2px_0px_#000] transition ${
                   isSimulatedLoading
-                    ? 'bg-amber-500 text-black border-amber-600'
-                    : 'bg-transparent text-slate-400 border-slate-800 hover:text-white'
+                    ? 'bg-amber-400 text-black'
+                    : 'bg-slate-900 text-slate-300 hover:text-white'
                 }`}
               >
                 Loading
@@ -444,10 +444,10 @@ export function ButtonCustomizer() {
                   setIsSimulatedConnected(true);
                   setIsSimulatedLoading(false);
                 }}
-                className={`px-2.5 py-1 font-mono uppercase font-bold border ${
+                className={`px-2.5 py-1 font-mono uppercase font-bold rounded-lg border-2 border-black shadow-[2px_2px_0px_#000] transition ${
                   isRealOrSimConnected
-                    ? 'bg-emerald-600 text-white border-emerald-500'
-                    : 'bg-transparent text-slate-400 border-slate-800 hover:text-white'
+                    ? 'bg-emerald-600 text-white'
+                    : 'bg-slate-900 text-slate-300 hover:text-white'
                 }`}
               >
                 Connected
@@ -461,15 +461,15 @@ export function ButtonCustomizer() {
           {/* Controls Tabs / Groups */}
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-6">
             {/* Group 1: Geometry & Size */}
-            <div className="p-4 bg-slate-950/70 border border-slate-800 space-y-4">
-              <div className="font-mono text-xs font-bold uppercase text-white flex items-center justify-between border-b border-slate-800 pb-2">
-                <span>01. Geometry & Radius</span>
-                <span className="text-[#0052FF]">{borderRadius}px</span>
+            <div className="p-4 bg-slate-950/80 rounded-xl border-2 border-black space-y-4 shadow-[3px_3px_0px_#000]">
+              <div className="font-mono text-xs font-bold uppercase text-white flex items-center justify-between border-b-2 border-black/40 pb-2">
+                <span>01. Geometry &amp; Radius</span>
+                <span className="text-[#0052FF] font-black">{borderRadius}px</span>
               </div>
 
               {/* Radius Options */}
               <div>
-                <label className="text-[11px] font-mono text-slate-400 uppercase block mb-1.5">
+                <label className="text-[11px] font-mono text-slate-300 uppercase font-bold block mb-1.5">
                   Border Radius
                 </label>
                 <div className="grid grid-cols-5 gap-1.5">
@@ -478,13 +478,13 @@ export function ButtonCustomizer() {
                       key={r}
                       type="button"
                       onClick={() => setBorderRadius(r)}
-                      className={`py-1.5 font-mono text-xs font-bold border transition ${
+                      className={`py-1.5 font-mono text-xs font-bold rounded-lg border-2 border-black shadow-[1.5px_1.5px_0px_#000] transition ${
                         borderRadius === r
-                          ? 'bg-[#0052FF] text-white border-black'
-                          : 'bg-slate-900 text-slate-400 border-slate-800 hover:border-slate-700'
+                          ? 'bg-[#0052FF] text-white'
+                          : 'bg-slate-900 text-slate-300 hover:text-white hover:border-slate-600'
                       }`}
                     >
-                      {r === 0 ? '0 (Sharp)' : r === 9999 ? 'Pill' : `${r}px`}
+                      {r === 0 ? '0px' : r === 9999 ? 'Pill' : `${r}px`}
                     </button>
                   ))}
                 </div>
@@ -492,7 +492,7 @@ export function ButtonCustomizer() {
 
               {/* Size */}
               <div>
-                <label className="text-[11px] font-mono text-slate-400 uppercase block mb-1.5">
+                <label className="text-[11px] font-mono text-slate-300 uppercase font-bold block mb-1.5">
                   Button Scale
                 </label>
                 <div className="grid grid-cols-4 gap-1.5">
@@ -501,10 +501,10 @@ export function ButtonCustomizer() {
                       key={s}
                       type="button"
                       onClick={() => setSize(s)}
-                      className={`py-1.5 font-mono text-xs font-bold uppercase border transition ${
+                      className={`py-1.5 font-mono text-xs font-bold uppercase rounded-lg border-2 border-black shadow-[1.5px_1.5px_0px_#000] transition ${
                         size === s
-                          ? 'bg-[#0052FF] text-white border-black'
-                          : 'bg-slate-900 text-slate-400 border-slate-800 hover:border-slate-700'
+                          ? 'bg-[#0052FF] text-white'
+                          : 'bg-slate-900 text-slate-300 hover:text-white hover:border-slate-600'
                       }`}
                     >
                       {s}
@@ -519,24 +519,24 @@ export function ButtonCustomizer() {
                   type="checkbox"
                   checked={fullWidth}
                   onChange={(e) => setFullWidth(e.target.checked)}
-                  className="rounded-none w-4 h-4 text-[#0052FF] bg-slate-900 border-slate-700"
+                  className="rounded-md w-4 h-4 text-[#0052FF] bg-slate-900 border-2 border-black"
                 />
-                <span className="text-xs font-mono text-slate-300">Full Width Container</span>
+                <span className="text-xs font-mono font-bold text-slate-200">Full Width Container</span>
               </label>
             </div>
 
             {/* Group 2: Borders & Neo-Brutalist Shadow */}
-            <div className="p-4 bg-slate-950/70 border border-slate-800 space-y-4">
-              <div className="font-mono text-xs font-bold uppercase text-white flex items-center justify-between border-b border-slate-800 pb-2">
-                <span>02. Border & Shadow</span>
-                <span className="text-[#0052FF]">
+            <div className="p-4 bg-slate-950/80 rounded-xl border-2 border-black space-y-4 shadow-[3px_3px_0px_#000]">
+              <div className="font-mono text-xs font-bold uppercase text-white flex items-center justify-between border-b-2 border-black/40 pb-2">
+                <span>02. Border &amp; Shadow</span>
+                <span className="text-[#0052FF] font-black">
                   {borderWidth}px / {shadowOffset}px
                 </span>
               </div>
 
               {/* Border Width */}
               <div>
-                <label className="text-[11px] font-mono text-slate-400 uppercase block mb-1.5">
+                <label className="text-[11px] font-mono text-slate-300 uppercase font-bold block mb-1.5">
                   Border Thickness
                 </label>
                 <div className="grid grid-cols-5 gap-1.5">
@@ -545,10 +545,10 @@ export function ButtonCustomizer() {
                       key={w}
                       type="button"
                       onClick={() => setBorderWidth(w)}
-                      className={`py-1.5 font-mono text-xs font-bold border transition ${
+                      className={`py-1.5 font-mono text-xs font-bold rounded-lg border-2 border-black shadow-[1.5px_1.5px_0px_#000] transition ${
                         borderWidth === w
-                          ? 'bg-[#0052FF] text-white border-black'
-                          : 'bg-slate-900 text-slate-400 border-slate-800 hover:border-slate-700'
+                          ? 'bg-[#0052FF] text-white'
+                          : 'bg-slate-900 text-slate-300 hover:text-white hover:border-slate-600'
                       }`}
                     >
                       {w}px
@@ -559,7 +559,7 @@ export function ButtonCustomizer() {
 
               {/* Hard Shadow Offset */}
               <div>
-                <label className="text-[11px] font-mono text-slate-400 uppercase block mb-1.5">
+                <label className="text-[11px] font-mono text-slate-300 uppercase font-bold block mb-1.5">
                   Brutalist Hard Shadow
                 </label>
                 <div className="grid grid-cols-5 gap-1.5">
@@ -568,10 +568,10 @@ export function ButtonCustomizer() {
                       key={s}
                       type="button"
                       onClick={() => setShadowOffset(s)}
-                      className={`py-1.5 font-mono text-xs font-bold border transition ${
+                      className={`py-1.5 font-mono text-xs font-bold rounded-lg border-2 border-black shadow-[1.5px_1.5px_0px_#000] transition ${
                         shadowOffset === s
-                          ? 'bg-[#0052FF] text-white border-black'
-                          : 'bg-slate-900 text-slate-400 border-slate-800 hover:border-slate-700'
+                          ? 'bg-[#0052FF] text-white'
+                          : 'bg-slate-900 text-slate-300 hover:text-white hover:border-slate-600'
                       }`}
                     >
                       {s === 0 ? 'None' : `${s}px`}
@@ -582,7 +582,7 @@ export function ButtonCustomizer() {
 
               {/* Shadow Color */}
               <div className="flex items-center justify-between gap-2 pt-1">
-                <span className="text-[11px] font-mono text-slate-400 uppercase">Shadow Color</span>
+                <span className="text-[11px] font-mono text-slate-300 uppercase font-bold">Shadow Color</span>
                 <div className="flex items-center gap-1.5">
                   {['#000000', '#0052FF', '#00F0FF', '#FFFFFF'].map((color) => (
                     <button
@@ -590,8 +590,8 @@ export function ButtonCustomizer() {
                       type="button"
                       onClick={() => setShadowColor(color)}
                       style={{ backgroundColor: color }}
-                      className={`w-6 h-6 border-2 transition ${
-                        shadowColor === color ? 'border-amber-400 scale-110' : 'border-slate-700'
+                      className={`w-6 h-6 rounded-md border-2 transition ${
+                        shadowColor === color ? 'border-amber-400 scale-110 shadow-[2px_2px_0px_#000]' : 'border-black'
                       }`}
                       title={color}
                     />
@@ -601,15 +601,15 @@ export function ButtonCustomizer() {
             </div>
 
             {/* Group 3: Color Palette */}
-            <div className="p-4 bg-slate-950/70 border border-slate-800 space-y-4">
-              <div className="font-mono text-xs font-bold uppercase text-white flex items-center justify-between border-b border-slate-800 pb-2">
+            <div className="p-4 bg-slate-950/80 rounded-xl border-2 border-black space-y-4 shadow-[3px_3px_0px_#000]">
+              <div className="font-mono text-xs font-bold uppercase text-white flex items-center justify-between border-b-2 border-black/40 pb-2">
                 <span>03. Color Palette</span>
-                <span className="font-mono text-[10px] text-slate-400">{bgColor}</span>
+                <span className="font-mono text-[10px] text-slate-300 font-bold">{bgColor}</span>
               </div>
 
               {/* Background Swatches */}
               <div>
-                <label className="text-[11px] font-mono text-slate-400 uppercase block mb-1.5">
+                <label className="text-[11px] font-mono text-slate-300 uppercase font-bold block mb-1.5">
                   Background Color
                 </label>
                 <div className="flex flex-wrap gap-2">
@@ -634,8 +634,8 @@ export function ButtonCustomizer() {
                         }
                       }}
                       style={{ backgroundColor: c.hex }}
-                      className={`w-7 h-7 border-2 transition ${
-                        bgColor === c.hex ? 'border-amber-400 scale-110 shadow-[2px_2px_0px_#000]' : 'border-black'
+                      className={`w-7 h-7 rounded-lg border-2 border-black transition ${
+                        bgColor === c.hex ? 'scale-110 shadow-[2px_2px_0px_#000]' : 'opacity-85 hover:opacity-100'
                       }`}
                       title={c.name}
                     />
@@ -645,7 +645,7 @@ export function ButtonCustomizer() {
 
               {/* Text Color */}
               <div className="flex items-center justify-between gap-2">
-                <span className="text-[11px] font-mono text-slate-400 uppercase">Text Color</span>
+                <span className="text-[11px] font-mono text-slate-300 uppercase font-bold">Text Color</span>
                 <div className="flex items-center gap-1.5">
                   {['#FFFFFF', '#000000', '#0052FF', '#00F0FF'].map((tc) => (
                     <button
@@ -653,8 +653,8 @@ export function ButtonCustomizer() {
                       type="button"
                       onClick={() => setTextColor(tc)}
                       style={{ backgroundColor: tc }}
-                      className={`w-6 h-6 border-2 transition ${
-                        textColor === tc ? 'border-amber-400 scale-110' : 'border-slate-700'
+                      className={`w-6 h-6 rounded-md border-2 border-black transition ${
+                        textColor === tc ? 'scale-110 shadow-[2px_2px_0px_#000]' : 'opacity-80'
                       }`}
                       title={tc}
                     />
@@ -664,7 +664,7 @@ export function ButtonCustomizer() {
 
               {/* Hover Effect */}
               <div>
-                <label className="text-[11px] font-mono text-slate-400 uppercase block mb-1.5">
+                <label className="text-[11px] font-mono text-slate-300 uppercase font-bold block mb-1.5">
                   Hover Physics
                 </label>
                 <div className="grid grid-cols-4 gap-1">
@@ -673,10 +673,10 @@ export function ButtonCustomizer() {
                       key={h}
                       type="button"
                       onClick={() => setHoverEffect(h)}
-                      className={`py-1 font-mono text-[11px] font-bold uppercase border transition ${
+                      className={`py-1 font-mono text-[11px] font-bold uppercase rounded-lg border-2 border-black transition ${
                         hoverEffect === h
-                          ? 'bg-[#0052FF] text-white border-black'
-                          : 'bg-slate-900 text-slate-400 border-slate-800 hover:border-slate-700'
+                          ? 'bg-[#0052FF] text-white shadow-[1.5px_1.5px_0px_#000]'
+                          : 'bg-slate-900 text-slate-300 hover:text-white'
                       }`}
                     >
                       {h}
@@ -687,22 +687,22 @@ export function ButtonCustomizer() {
             </div>
 
             {/* Group 4: Typography & Content */}
-            <div className="p-4 bg-slate-950/70 border border-slate-800 space-y-4">
-              <div className="font-mono text-xs font-bold uppercase text-white flex items-center justify-between border-b border-slate-800 pb-2">
-                <span>04. Typography & Label</span>
-                <span className="text-[#0052FF]">{textTransform}</span>
+            <div className="p-4 bg-slate-950/80 rounded-xl border-2 border-black space-y-4 shadow-[3px_3px_0px_#000]">
+              <div className="font-mono text-xs font-bold uppercase text-white flex items-center justify-between border-b-2 border-black/40 pb-2">
+                <span>04. Typography &amp; Label</span>
+                <span className="text-[#0052FF] font-black">{textTransform}</span>
               </div>
 
               {/* Label Text Input */}
               <div>
-                <label className="text-[11px] font-mono text-slate-400 uppercase block mb-1.5">
+                <label className="text-[11px] font-mono text-slate-300 uppercase font-bold block mb-1.5">
                   Button Label
                 </label>
                 <input
                   type="text"
                   value={label}
                   onChange={(e) => setLabel(e.target.value)}
-                  className="w-full bg-slate-900 border border-slate-800 px-3 py-1.5 text-xs text-white font-mono focus:outline-none focus:border-[#0052FF]"
+                  className="w-full bg-slate-900 border-2 border-black rounded-lg px-3 py-1.5 text-xs text-white font-mono focus:outline-none focus:border-[#0052FF] shadow-[2px_2px_0px_#000]"
                   placeholder="Button label..."
                 />
               </div>
@@ -710,7 +710,7 @@ export function ButtonCustomizer() {
               {/* Casing & Font Weight */}
               <div className="grid grid-cols-2 gap-3">
                 <div>
-                  <label className="text-[11px] font-mono text-slate-400 uppercase block mb-1.5">
+                  <label className="text-[11px] font-mono text-slate-300 uppercase font-bold block mb-1.5">
                     Casing
                   </label>
                   <div className="grid grid-cols-3 gap-1">
@@ -719,10 +719,10 @@ export function ButtonCustomizer() {
                         key={c}
                         type="button"
                         onClick={() => setTextTransform(c)}
-                        className={`py-1 font-mono text-[10px] font-bold border transition ${
+                        className={`py-1 font-mono text-[10px] font-bold rounded-lg border-2 border-black transition ${
                           textTransform === c
-                            ? 'bg-[#0052FF] text-white border-black'
-                            : 'bg-slate-900 text-slate-400 border-slate-800'
+                            ? 'bg-[#0052FF] text-white shadow-[1.5px_1.5px_0px_#000]'
+                            : 'bg-slate-900 text-slate-300'
                         }`}
                       >
                         {c === 'lowercase' ? 'aa' : c === 'uppercase' ? 'AA' : 'Aa'}
@@ -732,7 +732,7 @@ export function ButtonCustomizer() {
                 </div>
 
                 <div>
-                  <label className="text-[11px] font-mono text-slate-400 uppercase block mb-1.5">
+                  <label className="text-[11px] font-mono text-slate-300 uppercase font-bold block mb-1.5">
                     Weight
                   </label>
                   <div className="grid grid-cols-3 gap-1">
@@ -741,10 +741,10 @@ export function ButtonCustomizer() {
                         key={w}
                         type="button"
                         onClick={() => setFontWeight(w)}
-                        className={`py-1 font-mono text-[10px] font-bold border transition ${
+                        className={`py-1 font-mono text-[10px] font-bold rounded-lg border-2 border-black transition ${
                           fontWeight === w
-                            ? 'bg-[#0052FF] text-white border-black'
-                            : 'bg-slate-900 text-slate-400 border-slate-800'
+                            ? 'bg-[#0052FF] text-white shadow-[1.5px_1.5px_0px_#000]'
+                            : 'bg-slate-900 text-slate-300'
                         }`}
                       >
                         {w}
@@ -756,7 +756,7 @@ export function ButtonCustomizer() {
 
               {/* Icon Type Selection */}
               <div>
-                <label className="text-[11px] font-mono text-slate-400 uppercase block mb-1.5">
+                <label className="text-[11px] font-mono text-slate-300 uppercase font-bold block mb-1.5">
                   Icon Element
                 </label>
                 <div className="grid grid-cols-6 gap-1">
@@ -765,10 +765,10 @@ export function ButtonCustomizer() {
                       key={ic}
                       type="button"
                       onClick={() => setIconType(ic)}
-                      className={`py-1.5 flex items-center justify-center font-mono text-xs border transition ${
+                      className={`py-1.5 flex items-center justify-center font-mono text-xs rounded-lg border-2 border-black transition ${
                         iconType === ic
-                          ? 'bg-[#0052FF] text-white border-black'
-                          : 'bg-slate-900 text-slate-400 border-slate-800'
+                          ? 'bg-[#0052FF] text-white shadow-[1.5px_1.5px_0px_#000]'
+                          : 'bg-slate-900 text-slate-300'
                       }`}
                       title={ic}
                     >
@@ -781,7 +781,7 @@ export function ButtonCustomizer() {
           </div>
 
           {/* Export Code Box */}
-          <div className="border-2 border-black bg-slate-950 shadow-[4px_4px_0px_#000000]">
+          <div className="rounded-xl border-2 border-black bg-slate-950 shadow-[4px_4px_0px_#000000] overflow-hidden">
             <div className="flex items-center justify-between border-b border-slate-800 px-4 py-2.5 bg-black/40">
               <div className="flex items-center gap-2">
                 <button
