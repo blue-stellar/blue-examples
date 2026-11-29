@@ -4,6 +4,16 @@ import React, { useState } from 'react';
 import { BlueConnectModal } from '@blue-stellar/ui';
 import { useAccount, useDisconnect } from '@blue-stellar/react';
 import { BlueLogo } from './BlueLogo';
+import {
+  KeyIcon,
+  ZapIcon,
+  RocketIcon,
+  TerminalIcon,
+  SquareIcon,
+  BanIcon,
+  CopyIcon,
+  CheckIcon,
+} from './Icons';
 
 type ShapePreset = 'neo-brutalist' | 'neo-stark' | 'cyber-neon' | 'modern-pill' | 'minimal-wire';
 type BackgroundStage = 'blueprint' | 'paper' | 'dark';
@@ -118,13 +128,13 @@ export function ButtonCustomizer() {
       case 'square':
         return <BlueLogo size={14} shadowOffset={1.5} />;
       case 'passkey':
-        return <span>🔑</span>;
+        return <KeyIcon size={14} />;
       case 'lightning':
-        return <span>⚡</span>;
+        return <ZapIcon size={14} />;
       case 'rocket':
-        return <span>🚀</span>;
+        return <RocketIcon size={14} />;
       case 'terminal':
-        return <span className="font-mono text-xs font-black">&gt;_</span>;
+        return <TerminalIcon size={14} />;
       case 'none':
       default:
         return null;
@@ -765,14 +775,19 @@ export function ButtonCustomizer() {
                       key={ic}
                       type="button"
                       onClick={() => setIconType(ic)}
-                      className={`py-1.5 flex items-center justify-center font-mono text-xs rounded-lg border-2 border-black transition ${
+                      className={`py-2 flex items-center justify-center font-mono text-xs rounded-lg border-2 border-black transition ${
                         iconType === ic
                           ? 'bg-[#0052FF] text-white shadow-[1.5px_1.5px_0px_#000]'
-                          : 'bg-slate-900 text-slate-300'
+                          : 'bg-slate-900 text-slate-300 hover:text-white'
                       }`}
                       title={ic}
                     >
-                      {ic === 'square' ? '⏹' : ic === 'passkey' ? '🔑' : ic === 'lightning' ? '⚡' : ic === 'rocket' ? '🚀' : ic === 'terminal' ? '>_' : 'Ø'}
+                      {ic === 'square' && <SquareIcon size={14} />}
+                      {ic === 'passkey' && <KeyIcon size={14} />}
+                      {ic === 'lightning' && <ZapIcon size={14} />}
+                      {ic === 'rocket' && <RocketIcon size={14} />}
+                      {ic === 'terminal' && <TerminalIcon size={14} />}
+                      {ic === 'none' && <BanIcon size={14} />}
                     </button>
                   ))}
                 </div>
@@ -822,9 +837,19 @@ export function ButtonCustomizer() {
               <button
                 type="button"
                 onClick={copyCode}
-                className="text-xs font-mono font-bold uppercase px-3 py-1 bg-white text-black border border-black hover:bg-slate-200 transition"
+                className="text-xs font-mono font-bold uppercase px-3 py-1.5 bg-white text-black border border-black hover:bg-slate-200 transition inline-flex items-center gap-1.5 rounded-md"
               >
-                {copied ? '✓ Copied' : 'Copy Code'}
+                {copied ? (
+                  <>
+                    <CheckIcon size={13} />
+                    <span>Copied</span>
+                  </>
+                ) : (
+                  <>
+                    <CopyIcon size={13} />
+                    <span>Copy Code</span>
+                  </>
+                )}
               </button>
             </div>
 

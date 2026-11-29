@@ -2,6 +2,7 @@
 
 import React, { useState } from 'react';
 import { useAccount, useBalance, useDisconnect } from '@blue-stellar/react';
+import { KeyIcon, WalletIcon, CopyIcon, CheckIcon } from './Icons';
 
 export function AccountOverview() {
   const { address, isConnected, connector } = useAccount();
@@ -61,11 +62,11 @@ export function AccountOverview() {
             </span>
             {isPasskey ? (
               <span className="inline-flex items-center gap-1.5 text-xs px-2.5 py-0.5 rounded-full bg-[#0052FF] text-white border-2 border-black font-mono font-bold shadow-[2px_2px_0px_#000]">
-                <span>🔑</span> Passkey Account
+                <KeyIcon size={12} className="text-white" /> Passkey Account
               </span>
             ) : (
               <span className="inline-flex items-center gap-1.5 text-xs px-2.5 py-0.5 rounded-full bg-emerald-600 text-white border-2 border-black font-mono font-bold shadow-[2px_2px_0px_#000]">
-                <span>👛</span> {connector?.name || 'Extension Wallet'}
+                <WalletIcon size={12} className="text-white" /> {connector?.name || 'Extension Wallet'}
               </span>
             )}
           </div>
@@ -75,10 +76,20 @@ export function AccountOverview() {
             </code>
             <button
               onClick={copyToClipboard}
-              className="shrink-0 px-2.5 py-1.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-white border-2 border-black shadow-[2px_2px_0px_#000] active:translate-x-0.5 active:translate-y-0.5 transition text-xs font-mono font-bold"
+              className="shrink-0 px-2.5 py-1.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-white border-2 border-black shadow-[2px_2px_0px_#000] active:translate-x-0.5 active:translate-y-0.5 transition text-xs font-mono font-bold inline-flex items-center gap-1.5"
               title="Copy Address"
             >
-              {copied ? '✓ Copied' : 'Copy'}
+              {copied ? (
+                <>
+                  <CheckIcon size={12} className="text-emerald-400" />
+                  <span>Copied</span>
+                </>
+              ) : (
+                <>
+                  <CopyIcon size={12} />
+                  <span>Copy</span>
+                </>
+              )}
             </button>
           </div>
         </div>

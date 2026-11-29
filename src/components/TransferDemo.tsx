@@ -12,6 +12,7 @@ import {
 import { useAccount, useSendTransaction, useBlue } from '@blue-stellar/react';
 import { BlueTxPreviewModal } from '@blue-stellar/ui';
 import { createFeeBumpTransaction } from '@blue-stellar/core';
+import { ZapIcon, RefreshCwIcon, CheckCircleIcon, ExternalLinkIcon } from './Icons';
 
 const TESTNET_USDC_ISSUER = 'GBBD47IF6LWK7P7MDEVSCWR7DPUWV3NY3DTQEVFL4NAT4AQH3ZLLFLA5';
 const DEFAULT_RECIPIENT = 'GA5ZSEJYB37JRC5AVCIA5MOP4RHTM335X2KGX3IHOJAPP5RE34K4KZVN';
@@ -127,7 +128,7 @@ export function TransferDemo() {
     <div className="rounded-2xl border-2 border-black bg-slate-900/90 p-5 sm:p-6 shadow-[6px_6px_0px_#000000] mt-8 backdrop-blur-sm">
       <div className="mb-6">
         <h3 className="text-xl font-black text-white flex items-center gap-2 uppercase tracking-tight">
-          <span>⚡</span> Payment &amp; Sponsorship Playground
+          <ZapIcon size={20} className="text-[#0052FF]" /> Payment &amp; Sponsorship Playground
         </h3>
         <p className="text-xs sm:text-sm text-slate-300 mt-1">
           Demonstrates gasless fee-bump envelope wrapping and pre-flight trustline guarantees on Stellar.
@@ -205,7 +206,7 @@ export function TransferDemo() {
             />
             <div>
               <span className="text-xs font-bold text-white group-hover:text-blue-300 transition flex items-center gap-1.5">
-                <span>⚡</span> Sponsor Gas via Fee-Bump (User Pays $0.00)
+                <ZapIcon size={14} className="text-blue-400" /> Sponsor Gas via Fee-Bump (User Pays $0.00)
               </span>
               <p className="text-[11px] text-slate-400">
                 Wraps transaction in an outer FeeBump envelope signed by application relayer.
@@ -223,7 +224,7 @@ export function TransferDemo() {
               />
               <div>
                 <span className="text-xs font-bold text-white group-hover:text-blue-300 transition flex items-center gap-1.5">
-                  <span>🔄</span> Pre-Flight Auto-Trustline Prepend
+                  <RefreshCwIcon size={14} className="text-blue-400" /> Pre-Flight Auto-Trustline Prepend
                 </span>
                 <p className="text-[11px] text-slate-400">
                   Prepend changeTrust operation if destination or sender lacks USDC trustline.
@@ -242,7 +243,7 @@ export function TransferDemo() {
         {txResult && (
           <div className="p-4 rounded-xl bg-emerald-950/80 border-2 border-emerald-500 text-emerald-200 text-xs space-y-1 font-mono">
             <div className="font-bold flex items-center gap-1.5 text-sm text-emerald-400">
-              <span>✓</span> Transaction Submitted Successfully!
+              <CheckCircleIcon size={18} className="text-emerald-400" /> Transaction Submitted Successfully!
             </div>
             <div className="text-[11px] break-all">
               Tx Hash: {txResult.hash}
@@ -254,7 +255,8 @@ export function TransferDemo() {
                 rel="noreferrer"
                 className="underline hover:text-emerald-300 transition text-[11px] inline-flex items-center gap-1 font-bold"
               >
-                View on Stellar Expert ↗
+                <span>View on Stellar Expert</span>
+                <ExternalLinkIcon size={12} />
               </a>
             </div>
           </div>
