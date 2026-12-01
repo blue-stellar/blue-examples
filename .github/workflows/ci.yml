@@ -40,7 +40,7 @@ jobs:
           path: blue-examples
 
       - name: Install pnpm
-        uses: pnpm/action-setup@v4
+        uses: pnpm/action-setup@v6
         with:
           package_json_file: blue-examples/package.json
 
