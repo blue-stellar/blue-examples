@@ -1,8 +1,12 @@
 # blue-examples
 
+[![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg?style=flat-square)](LICENSE)
+
 > **Live Demo**: [https://blue.izuaba.xyz/](https://blue.izuaba.xyz/)
 
 Interactive Next.js App Router showcase application demonstrating the complete Project Blue developer experience on Stellar & Soroban.
+
+This source repository is MIT licensed. The `private` flag in `package.json` only prevents accidental publication of the showcase app to npm.
 
 ## Featured Primitives
 
@@ -60,3 +64,11 @@ pnpm dev
 ```
 
 Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+
+## Contributing and support
+
+See [CONTRIBUTING.md](CONTRIBUTING.md) and [GITHUB_REPOSITORY_SETTINGS.md](GITHUB_REPOSITORY_SETTINGS.md) for local setup and checks, [CODE_OF_CONDUCT.md](CODE_OF_CONDUCT.md) for community expectations, and [SUPPORT.md](SUPPORT.md) for help. Security issues should be reported privately as described in [SECURITY.md](SECURITY.md).
+
+## License
+
+MIT. See [LICENSE](LICENSE).
