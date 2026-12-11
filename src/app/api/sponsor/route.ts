@@ -1,12 +1,7 @@
 import { NextRequest, NextResponse } from 'next/server';
-import {
-  FeeBumpTransaction,
-  Keypair,
-  Networks,
-  Transaction,
-  TransactionBuilder,
-} from '@stellar/stellar-sdk';
+import { FeeBumpTransaction, Networks, Transaction, TransactionBuilder } from '@stellar/stellar-sdk';
 import { createFeeBumpTransaction } from '@blue-stellar/core';
+import { corsHeaders, guard, json, loadSponsor, networkPassphrase, rateLimited } from '../../../lib/relayer';
 
 /**
  * Fee-bump sponsorship relayer.
@@ -29,76 +24,6 @@ import { createFeeBumpTransaction } from '@blue-stellar/core';
 
 const DEFAULT_BASE_FEE = '500';
 const DEFAULT_MAX_TOTAL_FEE = 10_000_000n;
-const DEFAULT_RATE_LIMIT = 10;
-const RATE_WINDOW_MS = 60_000;
-
-function networkPassphrase(): string {
-  return process.env.STELLAR_NETWORK === 'mainnet' ? Networks.PUBLIC : Networks.TESTNET;
-}
-
-function allowedOrigins(): string[] {
-  return (process.env.STELLAR_SPONSOR_ALLOWED_ORIGINS ?? '')
-    .split(',')
-    .map((o) => o.trim())
-    .filter(Boolean);
-}
-
-/** CORS headers only for explicitly allowed origins; same-origin needs none. */
-function corsHeaders(req: NextRequest): Record<string, string> {
-  const origin = req.headers.get('origin');
-  if (!origin || !allowedOrigins().includes(origin)) return {};
-  return {
-    'Access-Control-Allow-Origin': origin,
-    'Access-Control-Allow-Methods': 'GET, POST, OPTIONS',
-    'Access-Control-Allow-Headers': 'Content-Type, Authorization',
-    Vary: 'Origin',
-  };
-}
-
-function isOriginAllowed(req: NextRequest): boolean {
-  const origin = req.headers.get('origin');
-  if (!origin) return true; // server-to-server; protect with STELLAR_SPONSOR_API_KEY
-  return origin === req.nextUrl.origin || allowedOrigins().includes(origin);
-}
-
-function isAuthorized(req: NextRequest): boolean {
-  const key = process.env.STELLAR_SPONSOR_API_KEY;
-  if (!key) return true;
-  return req.headers.get('authorization') === `Bearer ${key}`;
-}
-
-// Best-effort, per-instance limiter. On serverless platforms each instance keeps
-// its own counters; use a shared store (e.g. Redis) for a hard guarantee.
-const hits = new Map<string, number[]>();
-function rateLimited(key: string): boolean {
-  const limit = Number(process.env.STELLAR_SPONSOR_RATE_LIMIT) || DEFAULT_RATE_LIMIT;
-  const now = Date.now();
-  const recent = (hits.get(key) ?? []).filter((t) => now - t < RATE_WINDOW_MS);
-  recent.push(now);
-  hits.set(key, recent);
-  if (hits.size > 10_000) {
-    for (const [k, times] of hits) if (times.every((t) => now - t >= RATE_WINDOW_MS)) hits.delete(k);
-  }
-  return recent.length > limit;
-}
-
-function clientIp(req: NextRequest): string {
-  return req.headers.get('x-forwarded-for')?.split(',')[0]?.trim() || req.headers.get('x-real-ip') || 'unknown';
-}
-
-function json(req: NextRequest, body: unknown, status: number) {
-  return NextResponse.json(body, { status, headers: corsHeaders(req) });
-}
-
-function loadSponsor(): Keypair | null {
-  const secret = process.env.STELLAR_SPONSOR_SECRET_KEY || process.env.SPONSOR_SECRET_KEY;
-  if (!secret) return null;
-  try {
-    return Keypair.fromSecret(secret);
-  } catch {
-    return null;
-  }
-}
 
 export async function OPTIONS(req: NextRequest) {
   return new NextResponse(null, { status: 204, headers: corsHeaders(req) });
@@ -131,15 +56,8 @@ export async function GET(req: NextRequest) {
  * Returns: { feeBumpTxXdr, sponsorAccount, fee }
  */
 export async function POST(req: NextRequest) {
-  if (!isOriginAllowed(req)) {
-    return json(req, { error: 'Origin not allowed' }, 403);
-  }
-  if (!isAuthorized(req)) {
-    return json(req, { error: 'Unauthorized' }, 401);
-  }
-  if (rateLimited(`ip:${clientIp(req)}`)) {
-    return json(req, { error: 'Too many requests' }, 429);
-  }
+  const blocked = guard(req, 'sponsor');
+  if (blocked) return blocked;
 
   const sponsor = loadSponsor();
   if (!sponsor) {

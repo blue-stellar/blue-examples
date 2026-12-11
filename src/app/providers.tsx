@@ -6,6 +6,20 @@ import { BlueClient, MockConnector, StellarWalletsKitAdapter } from '@blue-stell
 import { PasskeyConnector } from '@blue-stellar/passkey';
 import { BlueProvider } from '@blue-stellar/react';
 import { Networks } from '@stellar/stellar-sdk';
+import { PASSKEY_DEPLOYER, PASSKEY_WASM_HASH, TESTNET_RPC_URL } from '../lib/passkey-config';
+
+/** Sends PasskeyConnector's deployment request to this app's /api/deploy-account. */
+async function deploySmartAccount(request: unknown): Promise<void> {
+  const res = await fetch('/api/deploy-account', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify(request),
+  });
+  if (!res.ok) {
+    const data = await res.json().catch(() => ({}));
+    throw new Error(data.error || `Deployment failed (${res.status})`);
+  }
+}
 
 export function Providers({ children }: { children: ReactNode }) {
   const [queryClient] = useState(
@@ -22,7 +36,7 @@ export function Providers({ children }: { children: ReactNode }) {
 
   const [blueClient] = useState(() => {
     return new BlueClient({
-      rpcUrl: 'https://soroban-testnet.stellar.org',
+      rpcUrl: TESTNET_RPC_URL,
       networkPassphrase: Networks.TESTNET,
       connectors: [
         new PasskeyConnector({
@@ -30,6 +44,10 @@ export function Providers({ children }: { children: ReactNode }) {
           name: 'Passkey Smart Account',
           rpName: 'blue',
           networkPassphrase: Networks.TESTNET,
+          rpcUrl: TESTNET_RPC_URL,
+          wasmHash: PASSKEY_WASM_HASH,
+          deployerAddress: PASSKEY_DEPLOYER,
+          deploy: deploySmartAccount,
         }),
         new StellarWalletsKitAdapter({
           id: 'stellar-kit',
