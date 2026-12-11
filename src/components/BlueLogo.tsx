@@ -9,38 +9,24 @@ interface BlueLogoProps {
   animated?: boolean;
 }
 
-export function BlueLogo({
-  size = 32,
-  className = '',
-  shadowOffset = 3,
-  animated = false,
-}: BlueLogoProps) {
+/** The blue square: solid brand blue, ink stroke, hard ink shadow. */
+export function BlueLogo({ size = 32, className = '', shadowOffset = 3, animated = false }: BlueLogoProps) {
   return (
-    <div
-      className={`relative inline-block select-none ${animated ? 'transition-transform hover:-translate-x-0.5 hover:-translate-y-0.5' : ''} ${className}`}
-      style={{
-        width: size,
-        height: size,
-      }}
-      aria-label="blue logo"
+    <span
+      className={`relative inline-block shrink-0 select-none ${
+        animated ? 'transition-transform duration-150 group-hover:-translate-x-0.5 group-hover:-translate-y-0.5' : ''
+      } ${className}`}
+      style={{ width: size, height: size }}
+      aria-hidden="true"
     >
-      {/* Neo-brutalist hard black drop shadow */}
-      <div
-        className="absolute bg-black"
-        style={{
-          width: '100%',
-          height: '100%',
-          top: shadowOffset,
-          left: shadowOffset,
-        }}
+      <span
+        className="absolute bg-ink"
+        style={{ width: '100%', height: '100%', top: shadowOffset, left: shadowOffset }}
       />
-      {/* Pure monolithic blue square with solid black border */}
-      <div
-        className="relative w-full h-full bg-[#0052FF] border-[2.5px] border-black"
-        style={{
-          backgroundColor: '#0052FF',
-        }}
+      <span
+        className="relative block h-full w-full border-ink bg-blue"
+        style={{ borderWidth: Math.max(1.5, size / 11) }}
       />
-    </div>
+    </span>
   );
 }
