@@ -1,25 +1,27 @@
 import type { Metadata, Viewport } from 'next';
-import { Bricolage_Grotesque, Instrument_Sans, JetBrains_Mono } from 'next/font/google';
+import localFont from 'next/font/local';
 import './globals.css';
 import { Providers } from './providers';
 
-const display = Bricolage_Grotesque({
-  subsets: ['latin'],
-  weight: ['500', '700', '800'],
+// Self-hosted variable fonts (SIL OFL, see ./fonts/LICENSE-*.txt). Bundled rather
+// than fetched from Google Fonts at build time, which made deploys flaky.
+const display = localFont({
+  src: './fonts/BricolageGrotesque-Variable.woff2',
+  weight: '200 800',
   variable: '--font-display',
   display: 'swap',
 });
 
-const sans = Instrument_Sans({
-  subsets: ['latin'],
-  weight: ['400', '500', '600', '700'],
+const sans = localFont({
+  src: './fonts/InstrumentSans-Variable.woff2',
+  weight: '400 700',
   variable: '--font-sans',
   display: 'swap',
 });
 
-const mono = JetBrains_Mono({
-  subsets: ['latin'],
-  weight: ['400', '500', '600', '700'],
+const mono = localFont({
+  src: './fonts/JetBrainsMono-Variable.woff2',
+  weight: '100 800',
   variable: '--font-mono',
   display: 'swap',
 });
