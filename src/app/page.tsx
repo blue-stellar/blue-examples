@@ -1,212 +1,275 @@
 'use client';
 
-import React from 'react';
+import React, { useState } from 'react';
 import Link from 'next/link';
+import { useAccount } from '@blue-stellar/react';
+import { BlueConnectButton, type BlueConnectTheme } from '@blue-stellar/ui';
 import { Header } from '../components/Header';
+import { SiteFooter } from '../components/SiteFooter';
 import { AccountOverview } from '../components/AccountOverview';
 import { FeatureCards } from '../components/FeatureCards';
-import { useAccount } from '@blue-stellar/react';
-import { BlueConnectButton } from '@blue-stellar/ui';
-import { BlueLogo } from '../components/BlueLogo';
+import { PipelineDemo } from '../components/PipelineDemo';
+import { CodeBlock } from '../components/CodeBlock';
+import { ArrowRightIcon, CheckIcon, CopyIcon } from '../components/Icons';
+
+const HERO_CONNECT_THEME: BlueConnectTheme = {
+  accentColor: '#0052FF',
+  borderColor: '#0B0D12',
+  borderWidth: '2px',
+  borderRadius: '10px',
+  boxShadow: '4px 4px 0 0 #0B0D12',
+  fontWeight: 700,
+  letterSpacing: '0',
+  textTransform: 'none',
+};
+
+const PRESETS: { name: string; note: string; theme: BlueConnectTheme }[] = [
+  {
+    name: 'Brutalist',
+    note: 'Ink stroke, hard shadow',
+    theme: { ...HERO_CONNECT_THEME, borderWidth: '3px', borderRadius: '0px', fontWeight: 800, textTransform: 'uppercase' },
+  },
+  {
+    name: 'Marker',
+    note: 'Yellow on ink',
+    theme: {
+      accentColor: '#FFE14D',
+      color: '#0B0D12',
+      accentColorForeground: '#0B0D12',
+      borderColor: '#0B0D12',
+      borderWidth: '2px',
+      borderRadius: '999px',
+      boxShadow: '3px 3px 0 0 #0B0D12',
+      fontWeight: 800,
+      textTransform: 'none',
+    },
+  },
+  {
+    name: 'Quiet',
+    note: 'No stroke, no shadow',
+    theme: {
+      accentColor: '#0B0D12',
+      borderColor: 'transparent',
+      borderWidth: '0px',
+      borderRadius: '8px',
+      boxShadow: 'none',
+      fontWeight: 600,
+      textTransform: 'none',
+    },
+  },
+];
+
+const HOOK_EXAMPLE = `import { useSendTransaction } from '@blue-stellar/react';
+
+function PayButton({ xdr }: { xdr: string }) {
+  const { sendTransactionAsync, isPending } = useSendTransaction();
+
+  return (
+    <button
+      disabled={isPending}
+      onClick={() =>
+        sendTransactionAsync({
+          xdr,
+          sponsor: true, // your relayer pays the fee
+          autoPrependTrustline: {
+            assetCode: 'USDC',
+            assetIssuer: USDC_ISSUER,
+          },
+        })
+      }
+    >
+      Pay 25 USDC
+    </button>
+  );
+}`;
+
+const INSTALL = 'pnpm add @blue-stellar/react @blue-stellar/ui';
+
+function InstallChip() {
+  const [copied, setCopied] = useState(false);
+  return (
+    <button
+      type="button"
+      onClick={async () => {
+        try {
+          await navigator.clipboard.writeText(INSTALL);
+          setCopied(true);
+          setTimeout(() => setCopied(false), 1800);
+        } catch {
+          // ignore
+        }
+      }}
+      className="group mt-8 inline-flex max-w-full items-center gap-3 rounded-lg border-2 border-ink bg-code px-4 py-2.5 font-mono text-[13px] text-code-text shadow-hard-sm transition-transform active:translate-x-0.5 active:translate-y-0.5"
+      aria-label={`Copy install command: ${INSTALL}`}
+    >
+      <span className="text-code-muted">$</span>
+      <span className="truncate">{INSTALL}</span>
+      <span className="text-code-muted group-hover:text-code-text">
+        {copied ? <CheckIcon size={14} className="text-[#6ee7a8]" /> : <CopyIcon size={14} />}
+      </span>
+    </button>
+  );
+}
+
+const PIPELINE_POINTS = [
+  ['Simulates first', 'Soroban calls get their footprint, resource fee and auth before anyone signs.'],
+  ['Shows what moves', 'Balance diffs from the simulation, ready for a confirm screen.'],
+  ['Signs the right way', 'Wallets sign the envelope; passkeys sign their Soroban authorization.'],
+  ['Waits for the ledger', 'Retries congestion, then refreshes every balance hook on success.'],
+];
 
 export default function Home() {
   const { isConnected } = useAccount();
 
   return (
-    <div className="neo-page min-h-screen flex flex-col">
+    <div className="flex min-h-screen flex-col">
       <Header />
 
-      <main className="flex-1 max-w-5xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-10 sm:py-14">
-        {/* Neo-Brutalist Hero Section */}
-        <div className="max-w-3xl mb-12">
-          <div className="inline-flex items-center gap-2.5 px-3.5 py-1.5 bg-black text-white border-2 border-black font-mono text-xs font-bold uppercase shadow-[3px_3px_0px_#0052FF] mb-6">
-            <BlueLogo size={12} shadowOffset={1.5} />
-            <span>blue /// stellar + soroban sdk</span>
-          </div>
+      <main className="mx-auto w-full max-w-6xl flex-1 px-4 sm:px-6">
+        {/* Hero */}
+        <section className="grid grid-cols-[minmax(0,1fr)] items-center gap-14 pb-20 pt-14 sm:pt-20 lg:grid-cols-[minmax(0,1.1fr)_minmax(0,0.9fr)] lg:gap-16">
+          <div className="min-w-0">
+            <p className="inline-flex items-center gap-2 rounded-full border-2 border-ink bg-surface px-3 py-1 font-mono text-[11px] font-semibold">
+              <span className="h-2 w-2 rounded-full bg-go" aria-hidden="true" />
+              TypeScript SDK for Stellar + Soroban
+            </p>
 
-          <h1 className="text-4xl sm:text-7xl font-black tracking-[-0.05em] leading-[0.95] text-white mb-5 uppercase">
-            just connect. <br />
-            <span className="text-[#0052FF] underline decoration-4 decoration-black underline-offset-8">
-              blue
-            </span>{' '}
-            handles the rest.
-          </h1>
+            <h1 className="mt-6 font-display text-[clamp(3rem,8vw,5.6rem)] font-extrabold leading-[0.9] tracking-[-0.045em]">
+              Just connect.
+              <br />
+              <span className="relative inline-block">
+                <span className="relative z-10 text-blue">blue</span>
+                <span className="absolute inset-x-[-0.06em] bottom-[0.08em] h-[0.28em] bg-marker" aria-hidden="true" />
+              </span>{' '}
+              handles the rest.
+            </h1>
 
-          <p className="text-base sm:text-lg text-slate-400 max-w-2xl mb-8 leading-relaxed font-sans">
-            Biometric WebAuthn passkeys, zero-gas fee sponsorships, automated trustlines, and reactive
-            Soroban state — packaged into composable TypeScript primitives.
-          </p>
+            <p className="mt-7 max-w-xl text-lg leading-relaxed text-ink-soft sm:text-xl">
+              Passkey accounts instead of seed phrases, fees paid by your app, trustlines sorted before signing, and React
+              hooks that know when the ledger moves.
+            </p>
 
-          <div className="flex flex-wrap items-center gap-4">
-            {!isConnected && (
-              <BlueConnectButton
-                label="CONNECT WITH PASSKEY"
-                theme={{
-                  accentColor: '#0052FF',
-                  borderColor: '#000000',
-                  borderWidth: '3px',
-                  borderRadius: '0px',
-                  boxShadow: '4px 4px 0px #000000',
-                  fontWeight: 900,
-                  textTransform: 'uppercase',
-                }}
-              />
-            )}
-            <Link
-              href="/docs"
-              className="px-5 py-3 rounded-xl bg-slate-900 hover:bg-slate-800 text-white font-mono font-bold uppercase text-xs sm:text-sm border-2 border-black shadow-[3px_3px_0px_#000] active:translate-x-0.5 active:translate-y-0.5 transition inline-flex items-center gap-1.5"
-            >
-              <span>READ DOCS</span>
-              <span>→</span>
-            </Link>
-            <Link
-              href="/playground"
-              className="px-5 py-3 rounded-xl bg-slate-900 hover:bg-slate-800 text-slate-300 hover:text-white font-mono font-bold uppercase text-xs sm:text-sm border-2 border-black shadow-[3px_3px_0px_#000] active:translate-x-0.5 active:translate-y-0.5 transition inline-flex items-center gap-1.5"
-            >
-              <span>BUTTON STUDIO</span>
-              <span>↗</span>
-            </Link>
-          </div>
-        </div>
-
-        {/* Active Connected Account Overview */}
-        <AccountOverview />
-
-        {/* Streamlined Button Studio Showcase Card */}
-        <div className="rounded-2xl border-2 border-black bg-slate-900/90 p-6 sm:p-8 shadow-[6px_6px_0px_#000000] mt-12">
-          <div className="flex flex-col md:flex-row md:items-center justify-between gap-6 pb-6 border-b-2 border-black/40">
-            <div>
-              <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-[#0052FF]/10 border border-[#0052FF]/30 text-[#0052FF] font-mono text-xs font-bold uppercase tracking-wider mb-2">
-                [ themeable ui ]
-              </div>
-              <h2 className="text-2xl sm:text-3xl font-black text-white uppercase tracking-tight">
-                Two-Tier Connect Modal &amp; Button Studio
-              </h2>
-              <p className="text-xs sm:text-sm text-slate-300 mt-1 max-w-xl">
-                Prioritizes biometric WebAuthn passkeys with seamless fallback to installed browser extensions. Full customization over borders, shadows, and colors.
-              </p>
-            </div>
-            <Link
-              href="/playground"
-              className="px-5 py-3 rounded-xl bg-[#0052FF] hover:bg-[#0045d8] text-white font-mono font-black uppercase text-xs sm:text-sm border-2 border-black shadow-[4px_4px_0px_#000] active:translate-x-0.5 active:translate-y-0.5 active:shadow-[2px_2px_0px_#000] transition shrink-0 inline-flex items-center justify-center gap-2"
-            >
-              <span>OPEN BUTTON STUDIO</span>
-              <span>→</span>
-            </Link>
-          </div>
-
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-4 pt-6">
-            <div className="p-4 rounded-xl bg-slate-950/80 border-2 border-black shadow-[3px_3px_0px_#000] flex flex-col justify-between gap-4">
-              <div>
-                <span className="text-[10px] font-mono font-bold text-slate-400 uppercase tracking-wider block mb-1">
-                  Preset 01 /// Neo-Brutalist
-                </span>
-                <p className="text-xs text-slate-300">Hard drop shadow with bold border stroke.</p>
-              </div>
-              <div>
-                <BlueConnectButton
-                  label="CONNECT"
-                  theme={{
-                    accentColor: '#0052FF',
-                    borderColor: '#000000',
-                    borderWidth: '3px',
-                    borderRadius: '0px',
-                    boxShadow: '4px 4px 0px #000000',
-                    fontWeight: 900,
-                    textTransform: 'uppercase',
-                  }}
-                />
-              </div>
+            <div className="mt-9 flex flex-wrap items-center gap-4">
+              {!isConnected && <BlueConnectButton label="Try it: connect" theme={HERO_CONNECT_THEME} />}
+              <Link href="/docs" className="btn btn-secondary">
+                Read the docs <ArrowRightIcon size={16} />
+              </Link>
             </div>
 
-            <div className="p-4 rounded-xl bg-slate-950/80 border-2 border-black shadow-[3px_3px_0px_#000] flex flex-col justify-between gap-4">
-              <div>
-                <span className="text-[10px] font-mono font-bold text-slate-400 uppercase tracking-wider block mb-1">
-                  Preset 02 /// Cyber-Neon
-                </span>
-                <p className="text-xs text-slate-300">High-voltage cyan with black contrast.</p>
-              </div>
-              <div>
-                <BlueConnectButton
-                  label="CONNECT"
-                  theme={{
-                    accentColor: '#00F0FF',
-                    color: '#000000',
-                    borderColor: '#000000',
-                    borderWidth: '2px',
-                    borderRadius: '8px',
-                    boxShadow: '3px 3px 0px #000000',
-                    fontWeight: 800,
-                    textTransform: 'uppercase',
-                  }}
-                />
-              </div>
-            </div>
-
-            <div className="p-4 rounded-xl bg-slate-950/80 border-2 border-black shadow-[3px_3px_0px_#000] flex flex-col justify-between gap-4">
-              <div>
-                <span className="text-[10px] font-mono font-bold text-slate-400 uppercase tracking-wider block mb-1">
-                  Preset 03 /// Modern Pill
-                </span>
-                <p className="text-xs text-slate-300">Rounded pill container with clean border.</p>
-              </div>
-              <div>
-                <BlueConnectButton
-                  label="CONNECT"
-                  theme={{
-                    accentColor: '#0052FF',
-                    borderColor: 'rgba(255,255,255,0.2)',
-                    borderWidth: '1px',
-                    borderRadius: '9999px',
-                    boxShadow: 'none',
-                    fontWeight: 700,
-                    textTransform: 'uppercase',
-                  }}
-                />
-              </div>
-            </div>
+            <InstallChip />
           </div>
-        </div>
 
-        {/* Feature Highlights Grid */}
-        <FeatureCards />
+          <PipelineDemo />
+        </section>
+
+        {/* Connected account */}
+        {isConnected && (
+          <div className="pb-20">
+            <AccountOverview />
+          </div>
+        )}
       </main>
 
-      {/* Footer */}
-      <footer className="border-t-2 border-black bg-slate-900/90 py-8 text-xs text-slate-400 font-mono">
-        <div className="max-w-7xl mx-auto px-4 flex flex-col sm:flex-row items-center justify-between gap-4">
-          <div className="flex items-center gap-2">
-            <BlueLogo size={16} shadowOffset={2} />
-            <span className="font-black text-white lowercase text-sm">blue</span>
-            <span className="text-slate-600">—</span>
-            <span>open source stellar &amp; soroban sdk</span>
-          </div>
-          <div className="flex items-center gap-5 uppercase text-[11px] font-bold">
-            <Link href="/docs" className="hover:text-white transition">
-              [ docs ]
+      {/* Ink band */}
+      <section aria-label="At a glance" className="border-y-2 border-ink bg-blue text-white">
+        <dl className="mx-auto grid max-w-6xl divide-y-2 divide-ink px-4 sm:grid-cols-3 sm:divide-x-2 sm:divide-y-0 sm:px-6">
+          {[
+            ['0', 'seed phrases to write down'],
+            ['0 XLM', 'your users need for fees'],
+            ['1 hook', 'from connect to confirmed'],
+          ].map(([value, label]) => (
+            <div key={label} className="py-8 sm:px-8 sm:first:pl-0">
+              <dt className="sr-only">{label}</dt>
+              <dd className="font-display text-5xl font-extrabold tracking-[-0.04em]">{value}</dd>
+              <dd className="mt-1 text-sm font-medium text-white/80">{label}</dd>
+            </div>
+          ))}
+        </dl>
+      </section>
+
+      <main className="mx-auto w-full max-w-6xl px-4 sm:px-6">
+        {/* Features */}
+        <section aria-labelledby="features-heading" className="pt-24">
+          <div className="mb-10 flex flex-col gap-4 md:flex-row md:items-end md:justify-between">
+            <div>
+              <p className="eyebrow">What’s in the box</p>
+              <h2 id="features-heading" className="mt-3 max-w-2xl font-display text-4xl font-extrabold leading-[1] tracking-[-0.035em] sm:text-5xl">
+                Everything between “connect” and “confirmed”.
+              </h2>
+            </div>
+            <Link href="/docs" className="link shrink-0 text-sm">
+              Package overview
             </Link>
-            <Link href="/playground" className="hover:text-white transition">
-              [ playground ]
-            </Link>
-            <a
-              href="https://stellar.org"
-              target="_blank"
-              rel="noreferrer"
-              className="hover:text-white transition"
-            >
-              [ stellar network ]
-            </a>
-            <a
-              href="https://github.com/blue-stellar"
-              target="_blank"
-              rel="noreferrer"
-              className="hover:text-white transition"
-            >
-              [ github org ]
-            </a>
           </div>
-        </div>
-      </footer>
+          <FeatureCards />
+        </section>
+
+        {/* One hook */}
+        <section aria-labelledby="hook-heading" className="grid grid-cols-[minmax(0,1fr)] gap-12 pt-28 lg:grid-cols-[minmax(0,0.85fr)_minmax(0,1.15fr)] lg:items-center">
+          <div>
+            <p className="eyebrow normal-case tracking-normal">@blue-stellar/react</p>
+            <h2 id="hook-heading" className="mt-3 font-display text-4xl font-extrabold leading-[1] tracking-[-0.035em] sm:text-5xl">
+              One hook. The whole pipeline.
+            </h2>
+            <ul className="mt-8 space-y-5">
+              {PIPELINE_POINTS.map(([title, body]) => (
+                <li key={title} className="flex gap-4">
+                  <span className="mt-1 flex h-5 w-5 shrink-0 items-center justify-center rounded border-2 border-ink bg-marker" aria-hidden="true">
+                    <CheckIcon size={11} strokeWidth={3.5} />
+                  </span>
+                  <p className="text-[15px] leading-relaxed text-ink-soft">
+                    <strong className="font-semibold text-ink">{title}.</strong> {body}
+                  </p>
+                </li>
+              ))}
+            </ul>
+          </div>
+          <CodeBlock filename="PayButton.tsx" code={HOOK_EXAMPLE} />
+        </section>
+
+        {/* Button studio teaser */}
+        <section aria-labelledby="studio-heading" className="pt-28">
+          <div className="card overflow-hidden">
+            <div className="grid lg:grid-cols-[1fr_1.2fr]">
+              <div className="border-b-2 border-ink p-8 sm:p-10 lg:border-b-0 lg:border-r-2">
+                <p className="eyebrow normal-case tracking-normal">@blue-stellar/ui</p>
+                <h2 id="studio-heading" className="mt-3 font-display text-4xl font-extrabold leading-[1] tracking-[-0.035em]">
+                  Make the button yours.
+                </h2>
+                <p className="mt-4 max-w-md leading-relaxed text-ink-soft">
+                  Stroke, radius, shadow, color and type are all theme props. Design one in the studio and copy the code
+                  for React, Tailwind or plain CSS variables.
+                </p>
+                <Link href="/playground" className="btn btn-primary mt-8">
+                  Open the button studio <ArrowRightIcon size={16} />
+                </Link>
+              </div>
+              <div className="grid gap-[2px] bg-ink sm:grid-cols-3">
+                {PRESETS.map((preset) => (
+                  <div
+                    key={preset.name}
+                    className="flex flex-col justify-between gap-10 bg-paper p-6"
+                    style={{
+                      backgroundImage: 'radial-gradient(rgba(11,13,18,0.18) 1px, transparent 1px)',
+                      backgroundSize: '14px 14px',
+                    }}
+                  >
+                    <div>
+                      <div className="font-display text-lg font-bold">{preset.name}</div>
+                      <div className="font-mono text-[11px] text-ink-soft">{preset.note}</div>
+                    </div>
+                    <div>
+                      <BlueConnectButton label="Connect" theme={preset.theme} />
+                    </div>
+                  </div>
+                ))}
+              </div>
+            </div>
+          </div>
+        </section>
+      </main>
+
+      <SiteFooter />
     </div>
   );
 }
