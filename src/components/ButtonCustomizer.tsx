@@ -41,8 +41,8 @@ export function ButtonCustomizer() {
   const [hoverEffect, setHoverEffect] = useState<HoverEffect>('press');
   const [iconType, setIconType] = useState<IconType>('square');
   const [iconPosition, setIconPosition] = useState<'left' | 'right'>('left');
-  const [showNetworkBadge, setShowNetworkBadge] = useState<boolean>(false);
-  const [stageBg, setStageBg] = useState<BackgroundStage>('blueprint');
+
+  const [stageBg, setStageBg] = useState<BackgroundStage>('paper');
   const [isSimulatedConnected, setIsSimulatedConnected] = useState<boolean>(false);
   const [isSimulatedLoading, setIsSimulatedLoading] = useState<boolean>(false);
 
@@ -95,8 +95,8 @@ export function ButtonCustomizer() {
         break;
       case 'modern-pill':
         setBorderRadius(9999);
-        setBorderWidth(1);
-        setBorderColor('rgba(255,255,255,0.15)');
+        setBorderWidth(2);
+        setBorderColor('#0B0D12');
         setShadowOffset(0);
         setShadowColor('#000000');
         setBgColor('#0052FF');
@@ -109,11 +109,11 @@ export function ButtonCustomizer() {
       case 'minimal-wire':
         setBorderRadius(0);
         setBorderWidth(2);
-        setBorderColor('#FFFFFF');
+        setBorderColor('#0B0D12');
         setShadowOffset(0);
         setShadowColor('#000000');
         setBgColor('transparent');
-        setTextColor('#FFFFFF');
+        setTextColor('#0B0D12');
         setFontWeight(700);
         setTextTransform('uppercase');
         setHoverEffect('invert');
@@ -157,7 +157,7 @@ export function ButtonCustomizer() {
       case 'lift':
         return 'transition-all hover:-translate-y-1 hover:shadow-lg active:translate-y-0';
       case 'invert':
-        return 'transition-colors hover:bg-white hover:text-black hover:border-black';
+        return 'transition-colors hover:!bg-ink hover:!text-paper';
       case 'none':
       default:
         return 'transition-opacity hover:opacity-90 active:opacity-100';
@@ -184,7 +184,7 @@ export function ButtonCustomizer() {
   label="${label}"
   theme={{
     accentColor: '${bgColor}',
-    color: '${textColor}',
+    accentColorForeground: '${textColor}',
     borderColor: '${borderColor}',
     borderWidth: '${borderWidth}px',
     borderRadius: '${borderRadius}px',
@@ -218,7 +218,7 @@ export function ButtonCustomizer() {
   const generateCssVariables = () => {
     return `:root {
   --blue-primary: ${bgColor};
-  --blue-text: ${textColor};
+  --blue-accent-foreground: ${textColor};
   --blue-border: ${borderColor};
   --blue-border-width: ${borderWidth}px;
   --blue-radius: ${borderRadius}px;
@@ -240,131 +240,105 @@ export function ButtonCustomizer() {
   };
 
   const isRealOrSimConnected = isConnected || isSimulatedConnected;
+  const shadowValue = shadowOffset > 0 ? `${shadowOffset}px ${shadowOffset}px 0px ${shadowColor}` : 'none';
+
+  const PRESETS: { id: ShapePreset; name: string; swatch: string; fg: string }[] = [
+    { id: 'neo-brutalist', name: 'Brutalist blue', swatch: '#0052FF', fg: '#FFFFFF' },
+    { id: 'neo-stark', name: 'Stark', swatch: '#FFFFFF', fg: '#0B0D12' },
+    { id: 'cyber-neon', name: 'Neon', swatch: '#00F0FF', fg: '#0B0D12' },
+    { id: 'modern-pill', name: 'Pill', swatch: '#0052FF', fg: '#FFFFFF' },
+    { id: 'minimal-wire', name: 'Wireframe', swatch: 'transparent', fg: '#0B0D12' },
+  ];
+
+  const STAGES: { id: BackgroundStage; label: string }[] = [
+    { id: 'paper', label: 'Paper' },
+    { id: 'blueprint', label: 'Blueprint' },
+    { id: 'dark', label: 'Dark' },
+  ];
+
+  const stageClass =
+    stageBg === 'blueprint'
+      ? 'bg-[#0a1a4a] text-white/50'
+      : stageBg === 'paper'
+        ? 'bg-paper text-ink-faint'
+        : 'bg-ink text-white/40';
+
+  const stageStyle: React.CSSProperties =
+    stageBg === 'blueprint'
+      ? {
+          backgroundImage:
+            'linear-gradient(rgba(143,176,255,0.18) 1px, transparent 1px), linear-gradient(90deg, rgba(143,176,255,0.18) 1px, transparent 1px)',
+          backgroundSize: '20px 20px',
+        }
+      : stageBg === 'paper'
+        ? { backgroundImage: 'radial-gradient(rgba(11,13,18,0.16) 1px, transparent 1px)', backgroundSize: '14px 14px' }
+        : {};
+
+  const code = activeCodeTab === 'jsx' ? generateJsxCode() : activeCodeTab === 'tailwind' ? generateTailwindCode() : generateCssVariables();
 
   return (
-    <section className="mt-14 rounded-2xl border-2 border-black bg-slate-900/90 shadow-[6px_6px_0px_#000000] p-5 sm:p-8 backdrop-blur-sm">
-      {/* Header */}
-      <div className="flex flex-col md:flex-row md:items-end justify-between gap-4 pb-6 border-b-2 border-black">
-        <div>
-          <div className="flex items-center gap-2 mb-2">
-            <BlueLogo size={18} shadowOffset={2} />
-            <span className="font-mono text-xs uppercase font-black tracking-widest text-[#0052FF] bg-[#0052FF]/10 border border-[#0052FF]/30 px-2.5 py-0.5 rounded-full">
-              Live Preview &amp; Customizer
-            </span>
-          </div>
-          <h2 className="text-2xl sm:text-3xl font-black text-white tracking-tight uppercase">
-            Button Studio
-          </h2>
-          <p className="text-xs sm:text-sm text-slate-300 mt-1 max-w-xl">
-            Design, test, and export your connect button with full neo-brutalist geometry, hard drop shadows, custom palettes, and interactive states.
-          </p>
-        </div>
-
-        {/* Quick Presets */}
-        <div className="flex flex-wrap items-center gap-1.5">
-          <span className="text-[11px] font-mono text-slate-300 uppercase font-bold mr-1">
-            Presets:
-          </span>
-          <button
-            onClick={() => applyPreset('neo-brutalist')}
-            className="text-xs px-2.5 py-1 font-mono font-bold uppercase rounded-lg bg-[#0052FF] text-white border-2 border-black shadow-[2px_2px_0px_#000] hover:-translate-x-0.5 hover:-translate-y-0.5 transition"
-          >
-            Brutalist Blue
-          </button>
-          <button
-            onClick={() => applyPreset('neo-stark')}
-            className="text-xs px-2.5 py-1 font-mono font-bold uppercase rounded-lg bg-white text-black border-2 border-black shadow-[2px_2px_0px_#000] hover:-translate-x-0.5 hover:-translate-y-0.5 transition"
-          >
-            Stark Mono
-          </button>
-          <button
-            onClick={() => applyPreset('cyber-neon')}
-            className="text-xs px-2.5 py-1 font-mono font-bold uppercase rounded-lg bg-[#00F0FF] text-black border-2 border-black shadow-[2px_2px_0px_#000] hover:-translate-x-0.5 hover:-translate-y-0.5 transition"
-          >
-            Cyber Neon
-          </button>
-          <button
-            onClick={() => applyPreset('modern-pill')}
-            className="text-xs px-3 py-1 font-mono font-medium rounded-full bg-slate-800 text-slate-200 border-2 border-black shadow-[2px_2px_0px_#000] hover:bg-slate-700 transition"
-          >
-            Pill
-          </button>
-          <button
-            onClick={() => applyPreset('minimal-wire')}
-            className="text-xs px-2.5 py-1 font-mono font-bold uppercase rounded-lg bg-transparent text-white border-2 border-white hover:bg-white hover:text-black transition"
-          >
-            Wireframe
-          </button>
+    <section aria-label="Button studio" className="card overflow-hidden">
+      {/* Presets bar */}
+      <div className="flex flex-col gap-3 border-b-2 border-ink bg-paper px-5 py-4 sm:flex-row sm:items-center sm:justify-between sm:px-6">
+        <span className="eyebrow">Start from a preset</span>
+        <div className="flex flex-wrap gap-2">
+          {PRESETS.map((p) => (
+            <button
+              key={p.id}
+              type="button"
+              onClick={() => applyPreset(p.id)}
+              className="inline-flex items-center gap-2 rounded-lg border-2 border-ink bg-surface px-3 py-1.5 text-xs font-semibold shadow-hard-sm transition-transform hover:-translate-x-px hover:-translate-y-px active:translate-x-0.5 active:translate-y-0.5"
+            >
+              <span
+                className="h-3.5 w-3.5 rounded-[3px] border-2 border-ink"
+                style={{ backgroundColor: p.swatch }}
+                aria-hidden="true"
+              />
+              {p.name}
+            </button>
+          ))}
         </div>
       </div>
 
-      {/* Main Studio Grid */}
-      <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 mt-8">
-        {/* Left: Interactive Stage (5 Cols) */}
-        <div className="lg:col-span-5 flex flex-col gap-6">
-          <div className="flex items-center justify-between">
-            <span className="text-xs font-mono font-bold uppercase text-slate-300">
-              Interactive Canvas
-            </span>
-            <div className="flex items-center gap-1 bg-black/60 p-1 rounded-lg border-2 border-black">
-              <button
-                onClick={() => setStageBg('blueprint')}
-                className={`text-[10px] font-mono px-2 py-0.5 font-bold uppercase rounded transition ${
-                  stageBg === 'blueprint' ? 'bg-[#0052FF] text-white' : 'text-slate-400 hover:text-white'
-                }`}
-              >
-                Blueprint
-              </button>
-              <button
-                onClick={() => setStageBg('paper')}
-                className={`text-[10px] font-mono px-2 py-0.5 font-bold uppercase rounded transition ${
-                  stageBg === 'paper' ? 'bg-[#0052FF] text-white' : 'text-slate-400 hover:text-white'
-                }`}
-              >
-                Paper
-              </button>
-              <button
-                onClick={() => setStageBg('dark')}
-                className={`text-[10px] font-mono px-2 py-0.5 font-bold uppercase rounded transition ${
-                  stageBg === 'dark' ? 'bg-[#0052FF] text-white' : 'text-slate-400 hover:text-white'
-                }`}
-              >
-                Dark
-              </button>
-            </div>
+      <div className="grid lg:grid-cols-[minmax(0,1fr)_minmax(0,1.15fr)]">
+        {/* Left: stage + state + code */}
+        <div className="flex flex-col gap-5 border-b-2 border-ink p-5 sm:p-6 lg:border-b-0 lg:border-r-2">
+          <div className="flex items-center justify-between gap-3">
+            <span className="eyebrow">Preview</span>
+            <Segmented
+              label="Preview background"
+              options={STAGES.map((s) => ({ value: s.id, label: s.label }))}
+              value={stageBg}
+              onChange={setStageBg}
+              size="sm"
+            />
           </div>
 
-          {/* Stage Box */}
+          {/* Stage */}
           <div
-            className={`relative min-h-[300px] rounded-xl border-2 border-black flex flex-col items-center justify-center p-6 sm:p-8 transition-colors ${
-              stageBg === 'blueprint'
-                ? 'bg-[#060e22] bg-[radial-gradient(#1e3a8a_1px,transparent_1px)] [background-size:16px_16px]'
-                : stageBg === 'paper'
-                ? 'bg-[#F4F4F0]'
-                : 'bg-[#0A0A0A]'
-            }`}
+            className={`relative flex min-h-[280px] flex-col items-center justify-center rounded-xl border-2 border-ink p-8 transition-colors ${stageClass}`}
+            style={stageStyle}
           >
-            {/* Corner Crosshairs */}
-            <span className="absolute top-2 left-2 font-mono text-xs text-slate-500 font-black">+</span>
-            <span className="absolute top-2 right-2 font-mono text-xs text-slate-500 font-black">+</span>
-            <span className="absolute bottom-2 left-2 font-mono text-xs text-slate-500 font-black">+</span>
-            <span className="absolute bottom-2 right-2 font-mono text-xs text-slate-500 font-black">+</span>
+            {(['left-3 top-2', 'right-3 top-2', 'left-3 bottom-2', 'right-3 bottom-2'] as const).map((pos) => (
+              <span key={pos} className={`absolute font-mono text-xs ${pos}`} aria-hidden="true">
+                +
+              </span>
+            ))}
 
-            {/* The Live Custom Button */}
             <div className={`flex flex-col items-center gap-3 ${fullWidth ? 'w-full' : ''}`}>
               {!isRealOrSimConnected ? (
                 <button
                   type="button"
                   style={buttonStyle}
-                  className={`cursor-pointer inline-flex items-center justify-center gap-2.5 select-none ${sizeClasses} ${getHoverClass()} ${
+                  className={`inline-flex cursor-pointer select-none items-center justify-center gap-2.5 ${sizeClasses} ${getHoverClass()} ${
                     fullWidth ? 'w-full' : ''
                   }`}
                   onClick={() => setIsModalOpen(true)}
                 >
                   {isSimulatedLoading ? (
                     <>
-                      <span className="w-4 h-4 border-2 border-current border-t-transparent animate-spin rounded-full" />
-                      <span>connecting...</span>
+                      <span className="h-4 w-4 animate-spin rounded-full border-2 border-current border-t-transparent" />
+                      <span>Connecting…</span>
                     </>
                   ) : (
                     <>
@@ -375,500 +349,360 @@ export function ButtonCustomizer() {
                   )}
                 </button>
               ) : (
-                <div className="flex flex-col sm:flex-row items-center gap-2">
+                <div className="flex flex-col items-center gap-2 sm:flex-row">
                   <button
                     type="button"
-                    style={{
-                      ...buttonStyle,
-                      backgroundColor: stageBg === 'paper' ? '#FFFFFF' : '#0F172A',
-                      color: stageBg === 'paper' ? '#000000' : '#FFFFFF',
-                      borderColor: '#000000',
-                    }}
-                    className={`cursor-pointer inline-flex items-center gap-2.5 ${sizeClasses} ${getHoverClass()}`}
+                    style={{ ...buttonStyle, backgroundColor: '#FFFFFF', color: '#0B0D12', borderColor: '#0B0D12' }}
+                    className={`inline-flex cursor-pointer items-center gap-2.5 ${sizeClasses} ${getHoverClass()}`}
                     onClick={() => {
                       if (isConnected) disconnect();
                       setIsSimulatedConnected(false);
                     }}
                     title="Click to disconnect"
                   >
-                    <span className="w-2.5 h-2.5 rounded-full bg-emerald-500 animate-pulse border border-black" />
-                    <span className="font-mono">
-                      {address ? `${address.slice(0, 4)}...${address.slice(-4)}` : 'G...34KV'}
-                    </span>
-                    <span className="text-[10px] px-1.5 py-0.5 bg-[#0052FF] text-white font-mono font-bold uppercase border border-black">
+                    <span className="h-2.5 w-2.5 animate-pulse rounded-full border border-ink bg-go" />
+                    <span className="font-mono">{address ? `${address.slice(0, 4)}…${address.slice(-4)}` : 'CDKD…6QYN'}</span>
+                    <span className="border border-ink bg-blue px-1.5 py-0.5 font-mono text-[10px] font-bold text-white">
                       passkey
                     </span>
                   </button>
-                  <span className="text-xs font-mono font-bold px-3 py-2 bg-black text-emerald-400 border-2 border-black">
-                    100.00 XLM
-                  </span>
+                  <span className="border-2 border-ink bg-surface px-3 py-2 font-mono text-xs font-bold text-ink">100.00 XLM</span>
                 </div>
               )}
-
-              <p className="text-[11px] font-mono text-slate-500 mt-2">
-                Click button to trigger modal or test click action.
-              </p>
             </div>
+
+            <p className="absolute bottom-3 font-mono text-[11px]">Click the button to open the real connect modal</p>
           </div>
 
-          {/* Simulation Controls */}
-          <div className="p-4 bg-slate-950/80 rounded-xl border-2 border-black flex flex-wrap items-center justify-between gap-3 text-xs shadow-[3px_3px_0px_#000]">
-            <span className="font-mono text-slate-300 font-bold uppercase">Simulate State:</span>
-            <div className="flex items-center gap-2">
-              <button
-                type="button"
-                onClick={() => {
-                  setIsSimulatedLoading(false);
-                  setIsSimulatedConnected(false);
-                }}
-                className={`px-2.5 py-1 font-mono uppercase font-bold rounded-lg border-2 border-black shadow-[2px_2px_0px_#000] transition ${
-                  !isRealOrSimConnected && !isSimulatedLoading
-                    ? 'bg-slate-700 text-white'
-                    : 'bg-slate-900 text-slate-300 hover:text-white'
-                }`}
-              >
-                Disconnected
-              </button>
-              <button
-                type="button"
-                onClick={() => {
-                  setIsSimulatedLoading(!isSimulatedLoading);
-                  setIsSimulatedConnected(false);
-                }}
-                className={`px-2.5 py-1 font-mono uppercase font-bold rounded-lg border-2 border-black shadow-[2px_2px_0px_#000] transition ${
-                  isSimulatedLoading
-                    ? 'bg-amber-400 text-black'
-                    : 'bg-slate-900 text-slate-300 hover:text-white'
-                }`}
-              >
-                Loading
-              </button>
-              <button
-                type="button"
-                onClick={() => {
-                  setIsSimulatedConnected(true);
-                  setIsSimulatedLoading(false);
-                }}
-                className={`px-2.5 py-1 font-mono uppercase font-bold rounded-lg border-2 border-black shadow-[2px_2px_0px_#000] transition ${
-                  isRealOrSimConnected
-                    ? 'bg-emerald-600 text-white'
-                    : 'bg-slate-900 text-slate-300 hover:text-white'
-                }`}
-              >
-                Connected
-              </button>
-            </div>
-          </div>
-        </div>
-
-        {/* Right: Customization Controls (7 Cols) */}
-        <div className="lg:col-span-7 space-y-6">
-          {/* Controls Tabs / Groups */}
-          <div className="grid grid-cols-1 sm:grid-cols-2 gap-6">
-            {/* Group 1: Geometry & Size */}
-            <div className="p-4 bg-slate-950/80 rounded-xl border-2 border-black space-y-4 shadow-[3px_3px_0px_#000]">
-              <div className="font-mono text-xs font-bold uppercase text-white flex items-center justify-between border-b-2 border-black/40 pb-2">
-                <span>01. Geometry &amp; Radius</span>
-                <span className="text-[#0052FF] font-black">{borderRadius}px</span>
-              </div>
-
-              {/* Radius Options */}
-              <div>
-                <label className="text-[11px] font-mono text-slate-300 uppercase font-bold block mb-1.5">
-                  Border Radius
-                </label>
-                <div className="grid grid-cols-5 gap-1.5">
-                  {[0, 4, 8, 14, 9999].map((r) => (
-                    <button
-                      key={r}
-                      type="button"
-                      onClick={() => setBorderRadius(r)}
-                      className={`py-1.5 font-mono text-xs font-bold rounded-lg border-2 border-black shadow-[1.5px_1.5px_0px_#000] transition ${
-                        borderRadius === r
-                          ? 'bg-[#0052FF] text-white'
-                          : 'bg-slate-900 text-slate-300 hover:text-white hover:border-slate-600'
-                      }`}
-                    >
-                      {r === 0 ? '0px' : r === 9999 ? 'Pill' : `${r}px`}
-                    </button>
-                  ))}
-                </div>
-              </div>
-
-              {/* Size */}
-              <div>
-                <label className="text-[11px] font-mono text-slate-300 uppercase font-bold block mb-1.5">
-                  Button Scale
-                </label>
-                <div className="grid grid-cols-4 gap-1.5">
-                  {(['sm', 'md', 'lg', 'xl'] as const).map((s) => (
-                    <button
-                      key={s}
-                      type="button"
-                      onClick={() => setSize(s)}
-                      className={`py-1.5 font-mono text-xs font-bold uppercase rounded-lg border-2 border-black shadow-[1.5px_1.5px_0px_#000] transition ${
-                        size === s
-                          ? 'bg-[#0052FF] text-white'
-                          : 'bg-slate-900 text-slate-300 hover:text-white hover:border-slate-600'
-                      }`}
-                    >
-                      {s}
-                    </button>
-                  ))}
-                </div>
-              </div>
-
-              {/* Full Width Toggle */}
-              <label className="flex items-center gap-2 cursor-pointer pt-1">
-                <input
-                  type="checkbox"
-                  checked={fullWidth}
-                  onChange={(e) => setFullWidth(e.target.checked)}
-                  className="rounded-md w-4 h-4 text-[#0052FF] bg-slate-900 border-2 border-black"
-                />
-                <span className="text-xs font-mono font-bold text-slate-200">Full Width Container</span>
-              </label>
-            </div>
-
-            {/* Group 2: Borders & Neo-Brutalist Shadow */}
-            <div className="p-4 bg-slate-950/80 rounded-xl border-2 border-black space-y-4 shadow-[3px_3px_0px_#000]">
-              <div className="font-mono text-xs font-bold uppercase text-white flex items-center justify-between border-b-2 border-black/40 pb-2">
-                <span>02. Border &amp; Shadow</span>
-                <span className="text-[#0052FF] font-black">
-                  {borderWidth}px / {shadowOffset}px
-                </span>
-              </div>
-
-              {/* Border Width */}
-              <div>
-                <label className="text-[11px] font-mono text-slate-300 uppercase font-bold block mb-1.5">
-                  Border Thickness
-                </label>
-                <div className="grid grid-cols-5 gap-1.5">
-                  {[0, 1, 2, 3, 4].map((w) => (
-                    <button
-                      key={w}
-                      type="button"
-                      onClick={() => setBorderWidth(w)}
-                      className={`py-1.5 font-mono text-xs font-bold rounded-lg border-2 border-black shadow-[1.5px_1.5px_0px_#000] transition ${
-                        borderWidth === w
-                          ? 'bg-[#0052FF] text-white'
-                          : 'bg-slate-900 text-slate-300 hover:text-white hover:border-slate-600'
-                      }`}
-                    >
-                      {w}px
-                    </button>
-                  ))}
-                </div>
-              </div>
-
-              {/* Hard Shadow Offset */}
-              <div>
-                <label className="text-[11px] font-mono text-slate-300 uppercase font-bold block mb-1.5">
-                  Brutalist Hard Shadow
-                </label>
-                <div className="grid grid-cols-5 gap-1.5">
-                  {[0, 2, 4, 6, 8].map((s) => (
-                    <button
-                      key={s}
-                      type="button"
-                      onClick={() => setShadowOffset(s)}
-                      className={`py-1.5 font-mono text-xs font-bold rounded-lg border-2 border-black shadow-[1.5px_1.5px_0px_#000] transition ${
-                        shadowOffset === s
-                          ? 'bg-[#0052FF] text-white'
-                          : 'bg-slate-900 text-slate-300 hover:text-white hover:border-slate-600'
-                      }`}
-                    >
-                      {s === 0 ? 'None' : `${s}px`}
-                    </button>
-                  ))}
-                </div>
-              </div>
-
-              {/* Shadow Color */}
-              <div className="flex items-center justify-between gap-2 pt-1">
-                <span className="text-[11px] font-mono text-slate-300 uppercase font-bold">Shadow Color</span>
-                <div className="flex items-center gap-1.5">
-                  {['#000000', '#0052FF', '#00F0FF', '#FFFFFF'].map((color) => (
-                    <button
-                      key={color}
-                      type="button"
-                      onClick={() => setShadowColor(color)}
-                      style={{ backgroundColor: color }}
-                      className={`w-6 h-6 rounded-md border-2 transition ${
-                        shadowColor === color ? 'border-amber-400 scale-110 shadow-[2px_2px_0px_#000]' : 'border-black'
-                      }`}
-                      title={color}
-                    />
-                  ))}
-                </div>
-              </div>
-            </div>
-
-            {/* Group 3: Color Palette */}
-            <div className="p-4 bg-slate-950/80 rounded-xl border-2 border-black space-y-4 shadow-[3px_3px_0px_#000]">
-              <div className="font-mono text-xs font-bold uppercase text-white flex items-center justify-between border-b-2 border-black/40 pb-2">
-                <span>03. Color Palette</span>
-                <span className="font-mono text-[10px] text-slate-300 font-bold">{bgColor}</span>
-              </div>
-
-              {/* Background Swatches */}
-              <div>
-                <label className="text-[11px] font-mono text-slate-300 uppercase font-bold block mb-1.5">
-                  Background Color
-                </label>
-                <div className="flex flex-wrap gap-2">
-                  {[
-                    { name: 'blue', hex: '#0052FF' },
-                    { name: 'cyan', hex: '#00F0FF' },
-                    { name: 'white', hex: '#FFFFFF' },
-                    { name: 'black', hex: '#0A0A0A' },
-                    { name: 'yellow', hex: '#FFE600' },
-                    { name: 'emerald', hex: '#10B981' },
-                    { name: 'crimson', hex: '#EF4444' },
-                  ].map((c) => (
-                    <button
-                      key={c.hex}
-                      type="button"
-                      onClick={() => {
-                        setBgColor(c.hex);
-                        if (c.hex === '#FFFFFF' || c.hex === '#00F0FF' || c.hex === '#FFE600') {
-                          setTextColor('#000000');
-                        } else {
-                          setTextColor('#FFFFFF');
-                        }
-                      }}
-                      style={{ backgroundColor: c.hex }}
-                      className={`w-7 h-7 rounded-lg border-2 border-black transition ${
-                        bgColor === c.hex ? 'scale-110 shadow-[2px_2px_0px_#000]' : 'opacity-85 hover:opacity-100'
-                      }`}
-                      title={c.name}
-                    />
-                  ))}
-                </div>
-              </div>
-
-              {/* Text Color */}
-              <div className="flex items-center justify-between gap-2">
-                <span className="text-[11px] font-mono text-slate-300 uppercase font-bold">Text Color</span>
-                <div className="flex items-center gap-1.5">
-                  {['#FFFFFF', '#000000', '#0052FF', '#00F0FF'].map((tc) => (
-                    <button
-                      key={tc}
-                      type="button"
-                      onClick={() => setTextColor(tc)}
-                      style={{ backgroundColor: tc }}
-                      className={`w-6 h-6 rounded-md border-2 border-black transition ${
-                        textColor === tc ? 'scale-110 shadow-[2px_2px_0px_#000]' : 'opacity-80'
-                      }`}
-                      title={tc}
-                    />
-                  ))}
-                </div>
-              </div>
-
-              {/* Hover Effect */}
-              <div>
-                <label className="text-[11px] font-mono text-slate-300 uppercase font-bold block mb-1.5">
-                  Hover Physics
-                </label>
-                <div className="grid grid-cols-4 gap-1">
-                  {(['press', 'lift', 'invert', 'none'] as const).map((h) => (
-                    <button
-                      key={h}
-                      type="button"
-                      onClick={() => setHoverEffect(h)}
-                      className={`py-1 font-mono text-[11px] font-bold uppercase rounded-lg border-2 border-black transition ${
-                        hoverEffect === h
-                          ? 'bg-[#0052FF] text-white shadow-[1.5px_1.5px_0px_#000]'
-                          : 'bg-slate-900 text-slate-300 hover:text-white'
-                      }`}
-                    >
-                      {h}
-                    </button>
-                  ))}
-                </div>
-              </div>
-            </div>
-
-            {/* Group 4: Typography & Content */}
-            <div className="p-4 bg-slate-950/80 rounded-xl border-2 border-black space-y-4 shadow-[3px_3px_0px_#000]">
-              <div className="font-mono text-xs font-bold uppercase text-white flex items-center justify-between border-b-2 border-black/40 pb-2">
-                <span>04. Typography &amp; Label</span>
-                <span className="text-[#0052FF] font-black">{textTransform}</span>
-              </div>
-
-              {/* Label Text Input */}
-              <div>
-                <label className="text-[11px] font-mono text-slate-300 uppercase font-bold block mb-1.5">
-                  Button Label
-                </label>
-                <input
-                  type="text"
-                  value={label}
-                  onChange={(e) => setLabel(e.target.value)}
-                  className="w-full bg-slate-900 border-2 border-black rounded-lg px-3 py-1.5 text-xs text-white font-mono focus:outline-none focus:border-[#0052FF] shadow-[2px_2px_0px_#000]"
-                  placeholder="Button label..."
-                />
-              </div>
-
-              {/* Casing & Font Weight */}
-              <div className="grid grid-cols-2 gap-3">
-                <div>
-                  <label className="text-[11px] font-mono text-slate-300 uppercase font-bold block mb-1.5">
-                    Casing
-                  </label>
-                  <div className="grid grid-cols-3 gap-1">
-                    {(['lowercase', 'uppercase', 'capitalize'] as const).map((c) => (
-                      <button
-                        key={c}
-                        type="button"
-                        onClick={() => setTextTransform(c)}
-                        className={`py-1 font-mono text-[10px] font-bold rounded-lg border-2 border-black transition ${
-                          textTransform === c
-                            ? 'bg-[#0052FF] text-white shadow-[1.5px_1.5px_0px_#000]'
-                            : 'bg-slate-900 text-slate-300'
-                        }`}
-                      >
-                        {c === 'lowercase' ? 'aa' : c === 'uppercase' ? 'AA' : 'Aa'}
-                      </button>
-                    ))}
-                  </div>
-                </div>
-
-                <div>
-                  <label className="text-[11px] font-mono text-slate-300 uppercase font-bold block mb-1.5">
-                    Weight
-                  </label>
-                  <div className="grid grid-cols-3 gap-1">
-                    {[600, 800, 900].map((w) => (
-                      <button
-                        key={w}
-                        type="button"
-                        onClick={() => setFontWeight(w)}
-                        className={`py-1 font-mono text-[10px] font-bold rounded-lg border-2 border-black transition ${
-                          fontWeight === w
-                            ? 'bg-[#0052FF] text-white shadow-[1.5px_1.5px_0px_#000]'
-                            : 'bg-slate-900 text-slate-300'
-                        }`}
-                      >
-                        {w}
-                      </button>
-                    ))}
-                  </div>
-                </div>
-              </div>
-
-              {/* Icon Type Selection */}
-              <div>
-                <label className="text-[11px] font-mono text-slate-300 uppercase font-bold block mb-1.5">
-                  Icon Element
-                </label>
-                <div className="grid grid-cols-6 gap-1">
-                  {(['square', 'passkey', 'lightning', 'rocket', 'terminal', 'none'] as const).map((ic) => (
-                    <button
-                      key={ic}
-                      type="button"
-                      onClick={() => setIconType(ic)}
-                      className={`py-2 flex items-center justify-center font-mono text-xs rounded-lg border-2 border-black transition ${
-                        iconType === ic
-                          ? 'bg-[#0052FF] text-white shadow-[1.5px_1.5px_0px_#000]'
-                          : 'bg-slate-900 text-slate-300 hover:text-white'
-                      }`}
-                      title={ic}
-                    >
-                      {ic === 'square' && <SquareIcon size={14} />}
-                      {ic === 'passkey' && <KeyIcon size={14} />}
-                      {ic === 'lightning' && <ZapIcon size={14} />}
-                      {ic === 'rocket' && <RocketIcon size={14} />}
-                      {ic === 'terminal' && <TerminalIcon size={14} />}
-                      {ic === 'none' && <BanIcon size={14} />}
-                    </button>
-                  ))}
-                </div>
-              </div>
-            </div>
+          <div className="flex flex-wrap items-center justify-between gap-3">
+            <span className="eyebrow">Show state</span>
+            <Segmented
+              label="Simulated state"
+              options={[
+                { value: 'disconnected', label: 'Disconnected' },
+                { value: 'loading', label: 'Loading' },
+                { value: 'connected', label: 'Connected' },
+              ]}
+              value={isRealOrSimConnected ? 'connected' : isSimulatedLoading ? 'loading' : 'disconnected'}
+              onChange={(v) => {
+                setIsSimulatedLoading(v === 'loading');
+                setIsSimulatedConnected(v === 'connected');
+              }}
+              size="sm"
+            />
           </div>
 
-          {/* Export Code Box */}
-          <div className="rounded-xl border-2 border-black bg-slate-950 shadow-[4px_4px_0px_#000000] overflow-hidden">
-            <div className="flex items-center justify-between border-b border-slate-800 px-4 py-2.5 bg-black/40">
-              <div className="flex items-center gap-2">
-                <button
-                  type="button"
-                  onClick={() => setActiveCodeTab('jsx')}
-                  className={`text-xs font-mono font-bold uppercase px-3 py-1 transition ${
-                    activeCodeTab === 'jsx'
-                      ? 'bg-[#0052FF] text-white'
-                      : 'text-slate-400 hover:text-white'
-                  }`}
-                >
-                  React / JSX
-                </button>
-                <button
-                  type="button"
-                  onClick={() => setActiveCodeTab('tailwind')}
-                  className={`text-xs font-mono font-bold uppercase px-3 py-1 transition ${
-                    activeCodeTab === 'tailwind'
-                      ? 'bg-[#0052FF] text-white'
-                      : 'text-slate-400 hover:text-white'
-                  }`}
-                >
-                  Tailwind CSS
-                </button>
-                <button
-                  type="button"
-                  onClick={() => setActiveCodeTab('css')}
-                  className={`text-xs font-mono font-bold uppercase px-3 py-1 transition ${
-                    activeCodeTab === 'css'
-                      ? 'bg-[#0052FF] text-white'
-                      : 'text-slate-400 hover:text-white'
-                  }`}
-                >
-                  CSS Variables
-                </button>
+          {/* Export */}
+          <div className="overflow-hidden rounded-xl border-2 border-ink bg-code shadow-hard">
+            <div className="flex items-center justify-between gap-2 border-b border-white/10 px-2 py-2">
+              <div role="tablist" aria-label="Export format" className="flex gap-1">
+                {(
+                  [
+                    ['jsx', 'React'],
+                    ['tailwind', 'Tailwind'],
+                    ['css', 'CSS vars'],
+                  ] as const
+                ).map(([id, name]) => (
+                  <button
+                    key={id}
+                    role="tab"
+                    type="button"
+                    aria-selected={activeCodeTab === id}
+                    onClick={() => setActiveCodeTab(id)}
+                    className={`rounded-md px-2.5 py-1 font-mono text-[11px] font-semibold transition-colors ${
+                      activeCodeTab === id ? 'bg-white text-ink' : 'text-code-muted hover:text-code-text'
+                    }`}
+                  >
+                    {name}
+                  </button>
+                ))}
               </div>
-
               <button
                 type="button"
                 onClick={copyCode}
-                className="text-xs font-mono font-bold uppercase px-3 py-1.5 bg-white text-black border border-black hover:bg-slate-200 transition inline-flex items-center gap-1.5 rounded-md"
+                className="inline-flex items-center gap-1.5 rounded-md px-2 py-1 font-mono text-[11px] font-semibold text-code-muted transition-colors hover:bg-white/10 hover:text-code-text"
               >
-                {copied ? (
-                  <>
-                    <CheckIcon size={13} />
-                    <span>Copied</span>
-                  </>
-                ) : (
-                  <>
-                    <CopyIcon size={13} />
-                    <span>Copy Code</span>
-                  </>
-                )}
+                {copied ? <CheckIcon size={12} className="text-[#6ee7a8]" /> : <CopyIcon size={12} />}
+                {copied ? 'Copied' : 'Copy'}
               </button>
             </div>
-
-            <pre className="p-4 text-xs font-mono text-blue-300 overflow-x-auto max-h-48 selection:bg-[#0052FF] selection:text-white">
-              {activeCodeTab === 'jsx' && generateJsxCode()}
-              {activeCodeTab === 'tailwind' && generateTailwindCode()}
-              {activeCodeTab === 'css' && generateCssVariables()}
+            <pre className="max-h-64 overflow-auto p-4 font-mono text-[12px] leading-[1.7] text-code-text">
+              <code>{code}</code>
             </pre>
           </div>
         </div>
+
+        {/* Right: controls */}
+        <div className="divide-y-2 divide-ink">
+          <Panel index="01" title="Shape" value={borderRadius === 9999 ? 'pill' : `${borderRadius}px`}>
+            <Field label="Corner radius">
+              <Segmented
+                label="Corner radius"
+                options={[0, 4, 8, 14, 9999].map((r) => ({ value: r, label: r === 9999 ? 'Pill' : `${r}` }))}
+                value={borderRadius}
+                onChange={setBorderRadius}
+              />
+            </Field>
+            <Field label="Size">
+              <Segmented
+                label="Size"
+                options={(['sm', 'md', 'lg', 'xl'] as const).map((v) => ({ value: v, label: v.toUpperCase() }))}
+                value={size}
+                onChange={setSize}
+              />
+            </Field>
+            <label className="flex cursor-pointer items-center gap-2.5 text-sm font-medium">
+              <input
+                type="checkbox"
+                checked={fullWidth}
+                onChange={(e) => setFullWidth(e.target.checked)}
+                className="h-4 w-4 accent-[#0052FF]"
+              />
+              Full width
+            </label>
+          </Panel>
+
+          <Panel index="02" title="Stroke & shadow" value={`${borderWidth}px / ${shadowOffset}px`}>
+            <Field label="Border width">
+              <Segmented
+                label="Border width"
+                options={[0, 1, 2, 3, 4].map((w) => ({ value: w, label: `${w}` }))}
+                value={borderWidth}
+                onChange={setBorderWidth}
+              />
+            </Field>
+            <Field label="Hard shadow">
+              <Segmented
+                label="Hard shadow offset"
+                options={[0, 2, 4, 6, 8].map((v) => ({ value: v, label: v === 0 ? 'None' : `${v}` }))}
+                value={shadowOffset}
+                onChange={setShadowOffset}
+              />
+            </Field>
+            <Field label="Shadow color" inline>
+              <Swatches
+                label="Shadow color"
+                colors={['#000000', '#0052FF', '#00F0FF', '#FFFFFF']}
+                value={shadowColor}
+                onChange={setShadowColor}
+              />
+            </Field>
+          </Panel>
+
+          <Panel index="03" title="Color" value={bgColor}>
+            <Field label="Fill">
+              <Swatches
+                label="Fill color"
+                colors={['#0052FF', '#00F0FF', '#FFFFFF', '#0A0A0A', '#FFE600', '#10B981', '#EF4444']}
+                value={bgColor}
+                onChange={(hex) => {
+                  setBgColor(hex);
+                  setTextColor(['#FFFFFF', '#00F0FF', '#FFE600'].includes(hex) ? '#000000' : '#FFFFFF');
+                }}
+              />
+            </Field>
+            <Field label="Text" inline>
+              <Swatches label="Text color" colors={['#FFFFFF', '#000000', '#0052FF', '#00F0FF']} value={textColor} onChange={setTextColor} />
+            </Field>
+            <Field label="Hover">
+              <Segmented
+                label="Hover effect"
+                options={(['press', 'lift', 'invert', 'none'] as const).map((h) => ({ value: h, label: h[0]!.toUpperCase() + h.slice(1) }))}
+                value={hoverEffect}
+                onChange={setHoverEffect}
+              />
+            </Field>
+          </Panel>
+
+          <Panel index="04" title="Type & icon" value={textTransform}>
+            <Field label="Label" htmlFor="studio-label">
+              <input
+                id="studio-label"
+                type="text"
+                value={label}
+                onChange={(e) => setLabel(e.target.value)}
+                className="w-full rounded-lg border-2 border-ink bg-surface px-3 py-2 font-mono text-sm text-ink shadow-hard-sm outline-none focus:border-blue"
+                placeholder="Connect"
+              />
+            </Field>
+            <div className="grid gap-4 sm:grid-cols-2">
+              <Field label="Case">
+                <Segmented
+                  label="Letter case"
+                  options={[
+                    { value: 'lowercase' as const, label: 'aa' },
+                    { value: 'capitalize' as const, label: 'Aa' },
+                    { value: 'uppercase' as const, label: 'AA' },
+                  ]}
+                  value={textTransform}
+                  onChange={setTextTransform}
+                />
+              </Field>
+              <Field label="Weight">
+                <Segmented
+                  label="Font weight"
+                  options={[600, 800, 900].map((w) => ({ value: w, label: `${w}` }))}
+                  value={fontWeight}
+                  onChange={setFontWeight}
+                />
+              </Field>
+            </div>
+            <Field label="Icon">
+              <Segmented
+                label="Icon"
+                options={(
+                  [
+                    ['square', <SquareIcon key="s" size={14} />],
+                    ['passkey', <KeyIcon key="k" size={14} />],
+                    ['lightning', <ZapIcon key="z" size={14} />],
+                    ['rocket', <RocketIcon key="r" size={14} />],
+                    ['terminal', <TerminalIcon key="t" size={14} />],
+                    ['none', <BanIcon key="n" size={14} />],
+                  ] as const
+                ).map(([value, icon]) => ({ value, label: icon, title: value }))}
+                value={iconType}
+                onChange={setIconType}
+              />
+            </Field>
+          </Panel>
+        </div>
       </div>
 
-      {/* Actual Live Blue Connect Modal Triggered From Studio */}
+      {/* The real modal, themed like the button */}
       <BlueConnectModal
         isOpen={isModalOpen}
         onClose={() => setIsModalOpen(false)}
         title="Connect to blue"
         theme={{
           accentColor: bgColor,
+          accentColorForeground: textColor,
           borderColor: borderColor,
           borderRadius: borderRadius,
-          boxShadow: shadowOffset > 0 ? `${shadowOffset}px ${shadowOffset}px 0px ${shadowColor}` : 'none',
+          boxShadow: shadowValue,
         }}
       />
     </section>
+  );
+}
+
+function Panel({
+  index,
+  title,
+  value,
+  children,
+}: {
+  index: string;
+  title: string;
+  value: string;
+  children: React.ReactNode;
+}) {
+  return (
+    <fieldset className="space-y-4 p-5 sm:p-6">
+      <legend className="sr-only">{title}</legend>
+      <div className="flex items-baseline justify-between gap-3" aria-hidden="true">
+        <span className="font-display text-lg font-bold">
+          <span className="mr-2 font-mono text-xs font-semibold text-ink-faint">{index}</span>
+          {title}
+        </span>
+        <span className="font-mono text-xs font-semibold text-blue">{value}</span>
+      </div>
+      {children}
+    </fieldset>
+  );
+}
+
+function Field({
+  label,
+  htmlFor,
+  inline = false,
+  children,
+}: {
+  label: string;
+  htmlFor?: string;
+  inline?: boolean;
+  children: React.ReactNode;
+}) {
+  return (
+    <div className={inline ? 'flex items-center justify-between gap-3' : 'space-y-2'}>
+      <label htmlFor={htmlFor} className="eyebrow block">
+        {label}
+      </label>
+      {children}
+    </div>
+  );
+}
+
+function Segmented<T extends string | number>({
+  label,
+  options,
+  value,
+  onChange,
+  size = 'md',
+}: {
+  label: string;
+  options: { value: T; label: React.ReactNode; title?: string }[];
+  value: T;
+  onChange: (v: T) => void;
+  size?: 'sm' | 'md';
+}) {
+  return (
+    <div
+      role="group"
+      aria-label={label}
+      className="inline-flex max-w-full flex-wrap overflow-hidden rounded-lg border-2 border-ink bg-surface"
+    >
+      {options.map((o, i) => {
+        const active = o.value === value;
+        return (
+          <button
+            key={String(o.value)}
+            type="button"
+            title={o.title}
+            aria-label={o.title}
+            aria-pressed={active}
+            onClick={() => onChange(o.value)}
+            className={`flex items-center justify-center font-mono font-semibold transition-colors ${
+              size === 'sm' ? 'min-w-[2.25rem] px-2.5 py-1 text-[11px]' : 'min-w-[2.75rem] px-3 py-1.5 text-xs'
+            } ${i ? 'border-l-2 border-ink' : ''} ${active ? 'bg-ink text-paper' : 'text-ink-soft hover:bg-paper hover:text-ink'}`}
+          >
+            {o.label}
+          </button>
+        );
+      })}
+    </div>
+  );
+}
+
+function Swatches({
+  label,
+  colors,
+  value,
+  onChange,
+}: {
+  label: string;
+  colors: string[];
+  value: string;
+  onChange: (hex: string) => void;
+}) {
+  return (
+    <div role="group" aria-label={label} className="flex flex-wrap gap-2">
+      {colors.map((hex) => {
+        const active = hex === value;
+        return (
+          <button
+            key={hex}
+            type="button"
+            aria-label={hex}
+            aria-pressed={active}
+            title={hex}
+            onClick={() => onChange(hex)}
+            style={{ backgroundColor: hex }}
+            className={`h-7 w-7 rounded-md border-2 border-ink transition-transform ${
+              active ? '-translate-x-px -translate-y-px shadow-hard-sm ring-2 ring-blue ring-offset-2 ring-offset-surface' : 'hover:-translate-y-px'
+            }`}
+          />
+        );
+      })}
+    </div>
   );
 }
