@@ -4,137 +4,103 @@ import React, { useState } from 'react';
 import { useAccount, useBalance, useDisconnect } from '@blue-stellar/react';
 import { KeyIcon, WalletIcon, CopyIcon, CheckIcon } from './Icons';
 
+const USDC_ISSUER = 'GBBD47IF6LWK7P7MDEVSCWR7DPUWV3NY3DTQEVFL4NAT4AQH3ZLLFLA5';
+
+function BalanceTile({
+  label,
+  symbol,
+  value,
+  loading,
+  error,
+}: {
+  label: string;
+  symbol: string;
+  value?: string;
+  loading: boolean;
+  error: boolean;
+}) {
+  return (
+    <div className="rounded-xl border-2 border-ink bg-paper p-5">
+      <div className="flex items-center justify-between">
+        <span className="eyebrow">{label}</span>
+        <span className="rounded-md border-2 border-ink bg-surface px-1.5 py-0.5 font-mono text-[11px] font-bold">{symbol}</span>
+      </div>
+      <div className="mt-4 font-display text-4xl font-extrabold tracking-[-0.03em] tabular-nums">
+        {loading ? (
+          <span className="inline-block h-9 w-32 animate-pulse rounded-md bg-paper-deep" aria-label="Loading balance" />
+        ) : error ? (
+          <span className="text-base font-semibold text-stop">Couldn’t load balance</span>
+        ) : (
+          value ?? '0.00'
+        )}
+      </div>
+    </div>
+  );
+}
+
+/** Connected account card. Renders nothing while disconnected. */
 export function AccountOverview() {
   const { address, isConnected, connector } = useAccount();
   const { disconnect } = useDisconnect();
   const [copied, setCopied] = useState(false);
 
-  // Watch native XLM balance
-  const { data: xlmBalance, isLoading: isXlmLoading } = useBalance({
-    assetCode: 'XLM',
-    watch: true,
-  });
+  const xlm = useBalance({ assetCode: 'XLM', watch: true });
+  const usdc = useBalance({ assetCode: 'USDC', assetIssuer: USDC_ISSUER, watch: true });
 
-  // Watch USDC balance
-  const { data: usdcBalance, isLoading: isUsdcLoading } = useBalance({
-    assetCode: 'USDC',
-    assetIssuer: 'GBBD47IF6LWK7P7MDEVSCWR7DPUWV3NY3DTQEVFL4NAT4AQH3ZLLFLA5',
-    watch: true,
-  });
-
-  const copyToClipboard = () => {
-    if (!address) return;
-    navigator.clipboard.writeText(address);
-    setCopied(true);
-    setTimeout(() => setCopied(false), 2000);
-  };
-
-  if (!isConnected || !address) {
-    return (
-      <div className="rounded-2xl border-2 border-black bg-slate-900/80 p-6 sm:p-8 text-center shadow-[6px_6px_0px_#000000] backdrop-blur-sm">
-        <div className="w-14 h-14 sm:w-16 sm:h-16 rounded-2xl bg-[#0052FF]/10 border-2 border-black text-[#0052FF] mx-auto flex items-center justify-center mb-4 shadow-[3px_3px_0px_#000000]">
-          <svg className="w-7 h-7 sm:w-8 sm:h-8" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-            <path
-              strokeLinecap="round"
-              strokeLinejoin="round"
-              strokeWidth="2.5"
-              d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z"
-            />
-          </svg>
-        </div>
-        <h3 className="text-xl font-black text-white uppercase tracking-tight mb-2">Connect Your Stellar Wallet</h3>
-        <p className="text-xs sm:text-sm text-slate-300 max-w-md mx-auto mb-2 leading-relaxed">
-          Experience frictionless WebAuthn passkey onboarding with zero seed phrases, or connect your existing Stellar browser extension.
-        </p>
-      </div>
-    );
-  }
+  if (!isConnected || !address) return null;
 
   const isPasskey = connector?.type === 'passkey';
 
+  const copy = async () => {
+    try {
+      await navigator.clipboard.writeText(address);
+      setCopied(true);
+      setTimeout(() => setCopied(false), 1800);
+    } catch {
+      // Clipboard can be blocked.
+    }
+  };
+
   return (
-    <div className="rounded-2xl border-2 border-black bg-slate-900/90 p-5 sm:p-6 shadow-[6px_6px_0px_#000000] backdrop-blur-sm">
-      <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 pb-6 border-b-2 border-black/60">
-        <div className="min-w-0 w-full sm:w-auto">
-          <div className="flex flex-wrap items-center gap-2 mb-2">
-            <span className="text-[11px] font-mono font-bold uppercase tracking-wider text-slate-400">
-              Active Account
+    <section aria-labelledby="account-heading" className="card p-6 sm:p-8">
+      <div className="flex flex-col gap-5 border-b-2 border-dashed border-hair pb-6 sm:flex-row sm:items-start sm:justify-between">
+        <div className="min-w-0">
+          <div className="flex flex-wrap items-center gap-2">
+            <h2 id="account-heading" className="eyebrow">
+              Connected account
+            </h2>
+            <span
+              className={`inline-flex items-center gap-1.5 rounded-full border-2 border-ink px-2.5 py-0.5 text-xs font-bold ${
+                isPasskey ? 'bg-blue text-white' : 'bg-marker text-ink'
+              }`}
+            >
+              {isPasskey ? <KeyIcon size={12} /> : <WalletIcon size={12} />}
+              {isPasskey ? 'Passkey account' : connector?.name || 'Wallet'}
             </span>
-            {isPasskey ? (
-              <span className="inline-flex items-center gap-1.5 text-xs px-2.5 py-0.5 rounded-full bg-[#0052FF] text-white border-2 border-black font-mono font-bold shadow-[2px_2px_0px_#000]">
-                <KeyIcon size={12} className="text-white" /> Passkey Account
-              </span>
-            ) : (
-              <span className="inline-flex items-center gap-1.5 text-xs px-2.5 py-0.5 rounded-full bg-emerald-600 text-white border-2 border-black font-mono font-bold shadow-[2px_2px_0px_#000]">
-                <WalletIcon size={12} className="text-white" /> {connector?.name || 'Extension Wallet'}
-              </span>
-            )}
           </div>
-          <div className="flex items-center gap-2 max-w-full">
-            <code className="text-xs sm:text-sm font-mono text-white bg-slate-950 px-3 py-1.5 rounded-xl border-2 border-black shadow-[2px_2px_0px_#000] truncate select-all">
+          <div className="mt-3 flex items-center gap-2">
+            <code className="min-w-0 truncate rounded-lg border-2 border-ink bg-paper px-3 py-2 font-mono text-sm" title={address}>
               {address}
             </code>
-            <button
-              onClick={copyToClipboard}
-              className="shrink-0 px-2.5 py-1.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-white border-2 border-black shadow-[2px_2px_0px_#000] active:translate-x-0.5 active:translate-y-0.5 transition text-xs font-mono font-bold inline-flex items-center gap-1.5"
-              title="Copy Address"
-            >
-              {copied ? (
-                <>
-                  <CheckIcon size={12} className="text-emerald-400" />
-                  <span>Copied</span>
-                </>
-              ) : (
-                <>
-                  <CopyIcon size={12} />
-                  <span>Copy</span>
-                </>
-              )}
+            <button type="button" onClick={copy} className="btn btn-secondary shrink-0 px-3 py-2 text-xs">
+              {copied ? <CheckIcon size={13} className="text-go" /> : <CopyIcon size={13} />}
+              {copied ? 'Copied' : 'Copy'}
             </button>
           </div>
         </div>
-
         <button
+          type="button"
           onClick={() => disconnect()}
-          className="text-xs px-3.5 py-2 rounded-xl bg-red-600/20 hover:bg-red-600/30 text-red-200 border-2 border-red-500 shadow-[2px_2px_0px_#000] active:translate-x-0.5 active:translate-y-0.5 transition font-mono font-bold uppercase self-start sm:self-auto shrink-0"
+          className="btn shrink-0 self-start bg-stop-tint px-4 py-2 text-xs text-stop hover:bg-[#fbd0d6]"
         >
           Disconnect
         </button>
       </div>
 
-      <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 mt-6">
-        <div className="p-4 rounded-xl bg-slate-950/80 border-2 border-black shadow-[3px_3px_0px_#000000]">
-          <div className="flex items-center justify-between mb-2">
-            <span className="text-xs font-mono font-bold text-slate-400 uppercase">Native Stellar Balance</span>
-            <span className="text-xs text-white font-mono font-bold px-2 py-0.5 rounded-md bg-[#0052FF] border border-black">
-              XLM
-            </span>
-          </div>
-          <div className="text-2xl sm:text-3xl font-black text-white tracking-tight">
-            {isXlmLoading ? (
-              <span className="text-slate-500 text-base font-normal">Loading...</span>
-            ) : (
-              `${xlmBalance?.formatted || '0.00'} XLM`
-            )}
-          </div>
-        </div>
-
-        <div className="p-4 rounded-xl bg-slate-950/80 border-2 border-black shadow-[3px_3px_0px_#000000]">
-          <div className="flex items-center justify-between mb-2">
-            <span className="text-xs font-mono font-bold text-slate-400 uppercase">Circle USD Coin</span>
-            <span className="text-xs text-black font-mono font-bold px-2 py-0.5 rounded-md bg-[#00F0FF] border border-black">
-              USDC
-            </span>
-          </div>
-          <div className="text-2xl sm:text-3xl font-black text-white tracking-tight">
-            {isUsdcLoading ? (
-              <span className="text-slate-500 text-base font-normal">Loading...</span>
-            ) : (
-              `$${usdcBalance?.formatted || '0.00'} USDC`
-            )}
-          </div>
-        </div>
+      <div className="mt-6 grid gap-4 sm:grid-cols-2">
+        <BalanceTile label="Stellar lumens" symbol="XLM" value={xlm.data?.formatted} loading={xlm.isLoading} error={xlm.isError} />
+        <BalanceTile label="USD Coin" symbol="USDC" value={usdc.data?.formatted} loading={usdc.isLoading} error={usdc.isError} />
       </div>
-    </div>
+    </section>
   );
 }

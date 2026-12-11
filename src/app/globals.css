@@ -1,109 +1,158 @@
+@import '@blue-stellar/ui/styles.css';
+
 @tailwind base;
 @tailwind components;
 @tailwind utilities;
 
-@import '@blue-stellar/ui/styles.css';
-
+/* ------------------------------------------------------------------
+   Blueprint paper: warm paper, ink strokes, one electric blue.
+   ------------------------------------------------------------------ */
 :root {
-  --background: #080c16;
-  --foreground: #f8fafc;
+  --paper: #f4f1e8;
+  --paper-deep: #e9e5d8;
+  --surface: #ffffff;
+  --ink: #0b0d12;
+  --ink-soft: #4a4f5c;
+  --ink-faint: #858a96;
+  --hair: rgba(11, 13, 18, 0.14);
+
   --blue: #0052ff;
-  --blue-hover: #0045d8;
-  --ink: #000000;
+  --blue-deep: #0040cc;
+  --blue-tint: #dbe5ff;
+  --marker: #ffe14d;
+  --go: #0a8f55;
+  --go-tint: #d5f5e3;
+  --stop: #d7263d;
+  --stop-tint: #fde2e5;
+
+  --code-bg: #0b0d12;
+  --code-text: #e6e8ee;
+  --code-muted: #7c8395;
+  --code-accent: #8fb0ff;
+
+  --grid: rgba(0, 82, 255, 0.07);
+
+  /* @blue-stellar/ui modal + button tokens, matched to the site */
+  --blue-primary: var(--blue);
+  --blue-primary-hover: var(--blue-deep);
+  --blue-bg: var(--surface);
+  --blue-card-bg: var(--paper);
+  --blue-text: var(--ink);
+  --blue-text-muted: var(--ink-soft);
+  --blue-border: var(--ink);
+  --blue-radius: 10px;
+  --blue-font: var(--font-sans), ui-sans-serif, system-ui, sans-serif;
+  --blue-sponsor-bg: var(--go-tint);
+  --blue-sponsor-text: var(--go);
 }
 
-html,
-body {
-  min-height: 100%;
+@layer base {
+  html {
+    -webkit-text-size-adjust: 100%;
+  }
+
+  body {
+    min-height: 100%;
+    background-color: var(--paper);
+    background-image:
+      linear-gradient(var(--grid) 1px, transparent 1px),
+      linear-gradient(90deg, var(--grid) 1px, transparent 1px);
+    background-size: 32px 32px;
+    background-position: -1px -1px;
+    color: var(--ink);
+    font-family: var(--font-sans), ui-sans-serif, system-ui, sans-serif;
+    font-feature-settings: 'ss01', 'cv11';
+    overflow-x: hidden;
+  }
+
+  ::selection {
+    background: var(--blue);
+    color: #fff;
+  }
+
+  :focus-visible {
+    outline: 3px solid var(--blue);
+    outline-offset: 3px;
+  }
+
+  h1,
+  h2,
+  h3 {
+    font-family: var(--font-display), ui-sans-serif, system-ui, sans-serif;
+    text-wrap: balance;
+  }
+
+  p {
+    text-wrap: pretty;
+  }
 }
 
-body {
-  color: var(--foreground);
-  background-color: var(--background);
-  background-image: radial-gradient(rgba(255, 255, 255, 0.08) 1px, transparent 1px);
-  background-size: 24px 24px;
-  font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
-  overflow-x: hidden;
+@layer components {
+  /* Card on paper: ink stroke + hard shadow */
+  .card {
+    @apply rounded-2xl border-2 border-ink bg-surface shadow-hard;
+  }
+
+  /* Small mono label */
+  .eyebrow {
+    @apply font-mono text-[11px] font-semibold uppercase tracking-[0.12em] text-ink-soft;
+  }
+
+  /* Pressable brutalist button */
+  .btn {
+    @apply inline-flex items-center justify-center gap-2 rounded-[10px] border-2 border-ink px-5 py-3 font-sans text-sm font-bold leading-none shadow-hard transition-[transform,box-shadow,background-color] duration-150 ease-out;
+  }
+  .btn:hover {
+    @apply -translate-x-px -translate-y-px shadow-[5px_5px_0_0_var(--ink)];
+  }
+  .btn:active {
+    @apply translate-x-[3px] translate-y-[3px] shadow-hard-sm;
+  }
+  .btn-primary {
+    @apply bg-blue text-white hover:bg-blue-deep;
+  }
+  .btn-secondary {
+    @apply bg-surface text-ink hover:bg-paper;
+  }
+
+  /* Inline code on paper */
+  .code-inline {
+    @apply rounded-md border border-hair bg-paper-deep px-1.5 py-0.5 font-mono text-[0.85em] text-ink;
+  }
+
+  /* Text link */
+  .link {
+    @apply font-semibold text-blue underline decoration-2 underline-offset-4 hover:decoration-ink;
+  }
+
+  /* Marker highlight behind a word */
+  .marker {
+    background: linear-gradient(transparent 58%, var(--marker) 58%, var(--marker) 92%, transparent 92%);
+    padding: 0 0.08em;
+  }
 }
 
-/* Neo-Brutalist Softened Utility Classes */
-.neo-box {
-  background-color: #0d1424;
-  border: 2.5px solid #000000;
-  border-radius: 16px;
-  box-shadow: 6px 6px 0px #000000;
-  color: #f8fafc;
+/* Honor the theme's accentColorForeground (blue-ui <=0.2.0 hardcodes white). */
+.blue-btn-primary {
+  color: var(--blue-accent-foreground, #ffffff);
 }
 
-.neo-box-sm {
-  background-color: #0d1424;
-  border: 2px solid #000000;
-  border-radius: 12px;
-  box-shadow: 4px 4px 0px #000000;
-  color: #f8fafc;
-}
-
-.neo-badge {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
-  font-weight: 800;
-  font-size: 11px;
-  text-transform: uppercase;
-  padding: 4px 10px;
-  border: 2px solid #000000;
-  border-radius: 9999px;
-  box-shadow: 2px 2px 0px #000000;
-  line-height: 1;
-}
-
-.neo-btn-interactive {
-  transition: transform 0.12s cubic-bezier(0.16, 1, 0.3, 1), box-shadow 0.12s ease;
-}
-
-.neo-btn-interactive:active {
-  transform: translate(2px, 2px);
-  box-shadow: 2px 2px 0px #000000 !important;
-}
-
-/* Form Input Focus Overrides for High Contrast */
-input[type="text"],
-input[type="number"] {
-  color: #ffffff !important;
-  background-color: #060a12;
-  border: 2px solid #1e293b;
-  border-radius: 10px;
-}
-
-input[type="text"]:focus,
-input[type="number"]:focus {
-  border-color: #0052ff !important;
-  outline: 2px solid #0052ff !important;
-}
-
-/* Custom Scrollbar for Pre blocks */
+/* Code panel scrollbars */
 pre::-webkit-scrollbar {
-  height: 6px;
+  height: 8px;
 }
 pre::-webkit-scrollbar-track {
-  background: #060a12;
+  background: transparent;
 }
 pre::-webkit-scrollbar-thumb {
-  background: #1e293b;
-  border-radius: 3px;
+  background: #262a35;
+  border-radius: 4px;
 }
 
-/* Modal Viewport Centering & Layering Guarantees */
+/* @blue-stellar/ui modal: viewport centering and layering */
 .blue-modal-backdrop {
   position: fixed !important;
   inset: 0 !important;
-  top: 0 !important;
-  left: 0 !important;
-  right: 0 !important;
-  bottom: 0 !important;
-  width: 100vw !important;
-  height: 100vh !important;
   display: flex !important;
   align-items: center !important;
   justify-content: center !important;
@@ -111,6 +160,8 @@ pre::-webkit-scrollbar-thumb {
   margin: 0 !important;
   padding: 16px !important;
   box-sizing: border-box !important;
+  background: rgba(11, 13, 18, 0.55) !important;
+  backdrop-filter: blur(2px);
 }
 
 .blue-modal-content {
@@ -118,18 +169,24 @@ pre::-webkit-scrollbar-thumb {
   position: relative !important;
   max-height: calc(100vh - 32px) !important;
   overflow-y: auto !important;
+  border: 2px solid var(--ink) !important;
+  box-shadow: 7px 7px 0 0 var(--ink) !important;
 }
 
-/* External Wallet Modals (Stellar Wallets Kit) Higher Layering */
+/* Stellar Wallets Kit modal above everything */
 .fixed.z-\[999\],
-[class*="swk-"],
-div:has(> [class*="swk-"]),
-div:has(> [class*="stellar-wallets"]) {
+[class*='swk-'],
+div:has(> [class*='swk-']),
+div:has(> [class*='stellar-wallets']) {
   z-index: 100000 !important;
 }
 
 @media (prefers-reduced-motion: reduce) {
-  *, *::before, *::after {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
     transition-duration: 0.01ms !important;
   }
 }
