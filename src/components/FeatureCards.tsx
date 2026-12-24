@@ -39,10 +39,10 @@ const FEATURES = [
   },
   {
     icon: LayersIcon,
-    title: 'Five small packages',
+    title: 'Four modular packages',
     pkg: 'npm',
     description:
-      'Independent repos with their own versions and tests. Use core on its own, or add React, UI and passkeys as you need them.',
+      'Independent MIT-licensed repos with their own versions, CI and tests. Use core on its own, or add React, UI and passkeys as you need them.',
   },
 ];
 

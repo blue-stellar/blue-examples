@@ -2,7 +2,7 @@
 
 import React, { useState } from 'react';
 import { useAccount, useBalance, useDisconnect } from '@blue-stellar/react';
-import { KeyIcon, WalletIcon, CopyIcon, CheckIcon } from './Icons';
+import { KeyIcon, WalletIcon, CopyIcon, CheckIcon, ExternalLinkIcon } from './Icons';
 
 const USDC_ISSUER = 'GBBD47IF6LWK7P7MDEVSCWR7DPUWV3NY3DTQEVFL4NAT4AQH3ZLLFLA5';
 
@@ -50,6 +50,9 @@ export function AccountOverview() {
   if (!isConnected || !address) return null;
 
   const isPasskey = connector?.type === 'passkey';
+  const explorerUrl = address.startsWith('C')
+    ? `https://stellar.expert/explorer/testnet/contract/${address}`
+    : `https://stellar.expert/explorer/testnet/account/${address}`;
 
   const copy = async () => {
     try {
@@ -78,7 +81,7 @@ export function AccountOverview() {
               {isPasskey ? 'Passkey account' : connector?.name || 'Wallet'}
             </span>
           </div>
-          <div className="mt-3 flex items-center gap-2">
+          <div className="mt-3 flex flex-wrap items-center gap-2">
             <code className="min-w-0 truncate rounded-lg border-2 border-ink bg-paper px-3 py-2 font-mono text-sm" title={address}>
               {address}
             </code>
@@ -86,6 +89,14 @@ export function AccountOverview() {
               {copied ? <CheckIcon size={13} className="text-go" /> : <CopyIcon size={13} />}
               {copied ? 'Copied' : 'Copy'}
             </button>
+            <a
+              href={explorerUrl}
+              target="_blank"
+              rel="noreferrer"
+              className="btn btn-secondary shrink-0 px-3 py-2 text-xs"
+            >
+              Stellar Expert <ExternalLinkIcon size={12} />
+            </a>
           </div>
         </div>
         <button

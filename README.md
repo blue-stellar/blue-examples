@@ -1,74 +1,92 @@
 # blue-examples
 
+[![CI](https://github.com/blue-stellar/blue-examples/actions/workflows/ci.yml/badge.svg?branch=dev)](https://github.com/blue-stellar/blue-examples/actions/workflows/ci.yml)
+[![Live Demo](https://img.shields.io/badge/Live-blue.izuaba.xyz-0052FF?style=flat-square)](https://blue.izuaba.xyz/)
+[![Stellar & Soroban](https://img.shields.io/badge/Stellar-Testnet%20%7C%20Mainnet-0052FF?style=flat-square)](https://stellar.org)
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg?style=flat-square)](LICENSE)
+[![Open Issues](https://img.shields.io/github/issues/blue-stellar/blue-examples?style=flat-square)](https://github.com/blue-stellar/blue-examples/issues)
 
-> **Live Demo**: [https://blue.izuaba.xyz/](https://blue.izuaba.xyz/)
-
-Interactive Next.js App Router showcase application demonstrating the complete Project Blue developer experience on Stellar & Soroban.
+Interactive Next.js App Router showcase, documentation site, Button Studio, and reference gasless Stellar relayer routes for the **Project Blue** Stellar & Soroban SDK.
 
 This source repository is MIT licensed. The `private` flag in `package.json` only prevents accidental publication of the showcase app to npm.
 
-## Featured Primitives
+| Resource | Link |
+| --- | --- |
+| Live App & Docs | [https://blue.izuaba.xyz/](https://blue.izuaba.xyz/) |
+| Interactive Button Studio | [https://blue.izuaba.xyz/playground](https://blue.izuaba.xyz/playground) |
+| Verified Testnet WASM Hash | `dbd369b5e51d478b92952dc7e47a4735bf458de1746dc2bed3cbd1f89c4eba84` |
+| Testnet Deployer | [`GCDNUV...47E3HHUF`](https://stellar.expert/explorer/testnet/account/GCDNUVFGNUQWYK6GWZ5NG66YMLBT3DHMJIYZJMDWQREXFOF547E3HHUF) |
+| Production Ecosystem App | [QreeGames/snowmotion](https://github.com/QreeGames/snowmotion) ([Play Live](https://snowmotion.vercel.app)) |
+| Architecture & Relayer Guide | [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) |
+| Changelog | [CHANGELOG.md](CHANGELOG.md) |
+| Contributing & Security | [CONTRIBUTING.md](CONTRIBUTING.md) · [SECURITY.md](SECURITY.md) |
 
-1. **Biometric WebAuthn Passkeys (`@blue-stellar/passkey`)**: Seed-phrase-free onboarding using FaceID / TouchID backed by Soroban secp256r1 smart contracts.
-2. **Zero-Gas Fee Sponsorship (`@blue-stellar/core`)**: Seamless Fee-Bump envelope wrapping where dApps pay the network fee for end users.
-3. **Automated Pre-Flight Trustline Resolution (`@blue-stellar/core`)**: Proactive deficit reserve checks that prepend `changeTrust` operations automatically.
-4. **Reactive Ledger State (`@blue-stellar/react`)**: Real-time balance polling and automatic query cache invalidation on transaction settlement.
-5. **Drop-in UI Components (`@blue-stellar/ui`)**: Accessible two-tier connect modal and transaction simulation preview modal.
+---
 
-The interactive connect playground on the home page previews button labels, modal titles, accent colors, and corner radius. The same options are available through `BlueConnectButton`:
+## Featured Stellar & Soroban Primitives
 
-```tsx
-<BlueConnectButton
-  label="Connect wallet"
-  modalTitle="Choose a wallet"
-  theme={{
-    accentColor: '#2457ff',
-    accentColorForeground: '#ffffff',
-    backgroundColor: '#ffffff',
-    color: '#171717',
-    borderColor: '#171717',
-    borderRadius: 2,
-  }}
-/>
+1. **Biometric WebAuthn Passkeys (`@blue-stellar/passkey`)**: Seed-phrase-free onboarding using Face ID / Touch ID backed by Soroban **CAP-0051** `secp256r1` smart accounts deployed via `POST /api/deploy-account`.
+2. **Zero-Gas Fee Sponsorship (`@blue-stellar/core`)**: Protocol-native **CAP-0015** `FeeBumpTransaction` sponsorship via hardened `POST /api/sponsor` with fee caps, origin validation, and rate limiting.
+3. **Automated Trustline Pre-Flight (`@blue-stellar/core`)**: Proactive `0.5 XLM` base-reserve checks and automatic `changeTrust` prepending for classic assets.
+4. **Reactive Ledger State (`@blue-stellar/react`)**: Real-time XLM & USDC balance polling across classic `G...` and Soroban `C...` accounts with automatic cache invalidation.
+5. **Drop-in, Themeable UI (`@blue-stellar/ui`)**: Accessible passkey-first connect modal, account modal with Stellar Expert links, and live Button Studio (including the live **SnowMotion** production theme preset).
+
+---
+
+## Architecture Overview
+
+```mermaid
+flowchart LR
+    Browser["Next.js App (/, /docs, /playground)"] -->|"Passkey / Wallets Kit"| SDK["@blue-stellar/ui + react + core + passkey"]
+    Browser -->|"POST /api/deploy-account"| Deploy["Hardened Passkey Deployer"]
+    Browser -->|"POST /api/sponsor"| Sponsor["Hardened CAP-0015 Fee-Bump Relayer"]
+    Deploy -->|"createCustomContract (pinned WASM)"| Soroban["Stellar Soroban RPC"]
+    Sponsor -->|"FeeBumpTransaction (capped fee)"| Soroban
 ```
 
-`StellarWalletsKitAdapter` loads Stellar Wallets Kit's default wallet modules when no custom module list is supplied. Pass `modules` to configure a specific wallet set.
+See [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) for security controls and relayer environment variables.
 
-## Deploying to Vercel
+---
 
-`blue-examples` is configured for **zero-config deployment on Vercel**.
+## Ecosystem Adoption
 
-1. Go to your [Vercel Dashboard](https://vercel.com/new).
-2. Click **Import Repository** and select `blue-stellar/blue-examples`.
-3. Keep default settings (Vercel automatically detects [`vercel.json`](./vercel.json), resolves sibling dependencies, builds packages, and deploys the Next.js frontend).
-4. Click **Deploy**.
+- **[SnowMotion](https://github.com/QreeGames/snowmotion)** ([https://snowmotion.vercel.app](https://snowmotion.vercel.app)) — An open-source, 60 FPS Web3 arcade game built on Stellar & Soroban using all four `@blue-stellar/*` packages (`core`, `passkey`, `react`, `ui`) and the shared verified Testnet smart-account WASM. Featured directly on [`https://blue.izuaba.xyz/`](https://blue.izuaba.xyz/), [`/docs#ecosystem`](https://blue.izuaba.xyz/docs#ecosystem), and [`/playground`](https://blue.izuaba.xyz/playground).
+
+---
 
 ## Getting Started
 
 ### Local Development
 
-This example references sibling packages via `file:../<package>`. Ensure sibling repositories (`blue-core`, `blue-passkey`, `blue-react`, `blue-ui`) are built first:
+This showcase references sibling packages via `file:../<package>` so you can develop against unreleased SDK changes locally. Clone and build the sibling packages first:
 
 ```bash
 # Build sibling packages
-cd ../blue-core && pnpm build
-cd ../blue-passkey && pnpm build
-cd ../blue-react && pnpm build
-cd ../blue-ui && pnpm build
+cd ../blue-core && pnpm install && pnpm build
+cd ../blue-passkey && pnpm install && pnpm build
+cd ../blue-react && pnpm install && pnpm build
+cd ../blue-ui && pnpm install && pnpm build
 
 # Run the showcase app
 cd ../blue-examples
+cp .env.example .env.local
 pnpm install
+pnpm typecheck
 pnpm dev
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+Open [http://localhost:3000](http://localhost:3000) in your browser.
 
-## Contributing and support
+### Deploying to Vercel
 
-See [CONTRIBUTING.md](CONTRIBUTING.md) and [GITHUB_REPOSITORY_SETTINGS.md](GITHUB_REPOSITORY_SETTINGS.md) for local setup and checks, [CODE_OF_CONDUCT.md](CODE_OF_CONDUCT.md) for community expectations, and [SUPPORT.md](SUPPORT.md) for help. Security issues should be reported privately as described in [SECURITY.md](SECURITY.md).
+`blue-examples` is configured for zero-config deployment on Vercel via [`vercel.json`](vercel.json) and [`scripts/vercel-install.mjs`](scripts/vercel-install.mjs). Configure your relayer environment variables from [`.env.example`](.env.example) (`STELLAR_NETWORK`, `STELLAR_SPONSOR_SECRET_KEY`, `STELLAR_DEPLOYER_SECRET_KEY`, `NEXT_PUBLIC_PASSKEY_WASM_HASH`, `NEXT_PUBLIC_PASSKEY_DEPLOYER`).
+
+---
+
+## Contributing & Support
+
+All pull requests target the **`dev`** branch. Browse open issues in [GitHub Issues](https://github.com/blue-stellar/blue-examples/issues), read [CONTRIBUTING.md](CONTRIBUTING.md) and [GITHUB_REPOSITORY_SETTINGS.md](GITHUB_REPOSITORY_SETTINGS.md), [CODE_OF_CONDUCT.md](CODE_OF_CONDUCT.md), and [SUPPORT.md](SUPPORT.md). Report vulnerabilities privately via [SECURITY.md](SECURITY.md).
 
 ## License
 
-MIT. See [LICENSE](LICENSE).
+Open-source under the [MIT License](LICENSE).
