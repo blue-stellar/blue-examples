@@ -7,8 +7,10 @@ import { BlueConnectButton, type BlueConnectTheme } from '@blue-stellar/ui';
 import { Header } from '../components/Header';
 import { SiteFooter } from '../components/SiteFooter';
 import { AccountOverview } from '../components/AccountOverview';
+import { EcosystemShowcase } from '../components/EcosystemShowcase';
 import { FeatureCards } from '../components/FeatureCards';
 import { PipelineDemo } from '../components/PipelineDemo';
+import { StellarAlignment } from '../components/StellarAlignment';
 import { CodeBlock } from '../components/CodeBlock';
 import { ArrowRightIcon, CheckIcon, CopyIcon } from '../components/Icons';
 
@@ -226,6 +228,12 @@ export default function Home() {
           </div>
           <CodeBlock filename="PayButton.tsx" code={HOOK_EXAMPLE} />
         </section>
+
+        {/* Ecosystem showcase (SnowMotion) */}
+        <EcosystemShowcase />
+
+        {/* Stellar protocol alignment & open source */}
+        <StellarAlignment />
 
         {/* Button studio teaser */}
         <section aria-labelledby="studio-heading" className="pt-28">

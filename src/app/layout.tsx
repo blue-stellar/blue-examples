@@ -27,12 +27,21 @@ const mono = localFont({
 });
 
 export const metadata: Metadata = {
+  metadataBase: new URL('https://blue.izuaba.xyz'),
   title: {
     default: 'blue — passkeys, gasless transactions and reactive state for Stellar',
     template: '%s · blue',
   },
   description:
-    'TypeScript SDK for Stellar and Soroban: WebAuthn passkey accounts, fee-bump sponsorship, automatic trustlines and reactive React hooks.',
+    'Open-source TypeScript & Soroban SDK for Stellar: CAP-0051 WebAuthn passkey smart accounts, CAP-0015 fee-bump sponsorship, automatic trustlines, and reactive React hooks.',
+  openGraph: {
+    title: 'blue — Open-source Stellar & Soroban SDK',
+    description:
+      'Passkey smart accounts, zero-gas fee bumps, automated trustlines, and themeable React UI for Stellar and Soroban.',
+    url: 'https://blue.izuaba.xyz',
+    siteName: 'blue',
+    type: 'website',
+  },
   icons: {
     icon: '/icon.svg',
   },

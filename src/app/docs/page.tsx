@@ -6,17 +6,40 @@ import { Header } from '../../components/Header';
 import { SiteFooter } from '../../components/SiteFooter';
 import { PageIntro } from '../../components/PageIntro';
 import { CodeBlock } from '../../components/CodeBlock';
-import { KeyIcon, ZapIcon, RefreshCwIcon, RadioIcon, PaletteIcon, LayersIcon, TerminalIcon } from '../../components/Icons';
+import { PASSKEY_DEPLOYER, PASSKEY_WASM_HASH } from '../../lib/passkey-config';
+import {
+  KeyIcon,
+  ZapIcon,
+  RefreshCwIcon,
+  RadioIcon,
+  PaletteIcon,
+  LayersIcon,
+  TerminalIcon,
+  RocketIcon,
+  ExternalLinkIcon,
+} from '../../components/Icons';
 
 const SECTIONS = [
   { id: 'quickstart', title: 'Quick start', icon: TerminalIcon },
   { id: 'packages', title: 'Packages', icon: LayersIcon },
+  { id: 'stellar-architecture', title: 'Stellar architecture', icon: KeyIcon },
   { id: 'passkeys', title: 'Passkey accounts', icon: KeyIcon },
   { id: 'gasless', title: 'Fee sponsorship', icon: ZapIcon },
   { id: 'trustlines', title: 'Trustlines', icon: RefreshCwIcon },
   { id: 'react-hooks', title: 'React hooks', icon: RadioIcon },
   { id: 'ui-components', title: 'UI & theming', icon: PaletteIcon },
   { id: 'networks', title: 'Networks', icon: LayersIcon },
+  { id: 'ecosystem', title: 'Ecosystem & OSS', icon: RocketIcon },
+] as const;
+
+const SNOWMOTION_CONTRACT = 'CAIJ4UINZD3OWUE5LPUZV76M4UWEG47KGOT3ILB2HLXAE2WDXBDQWCJW';
+
+const REPOS = [
+  ['blue-core', 'Core SDK, trustlines, fee bumps, SEP-41 simulation'],
+  ['blue-passkey', 'WebAuthn connector & Rust Soroban smart account'],
+  ['blue-react', 'React provider & TanStack Query ledger hooks'],
+  ['blue-ui', 'Accessible ConnectModal, AccountModal & TxPreviewModal'],
+  ['blue-examples', 'Live Next.js showcase, docs & relayer API routes'],
 ] as const;
 
 const USDC_ISSUER = 'GA5ZSEJYB37JRC5AVCIA5MOP4RHTM335X2KGX3IHOJAPP5RE34K4KZVN';
@@ -354,6 +377,62 @@ export default function DocsPage() {
               </div>
             </Section>
 
+            <Section id="stellar-architecture" eyebrow="Stellar & Soroban" title="Stellar protocol alignment">
+              <p>
+                Blue is designed around Stellar’s native ledger and Soroban host primitives rather than wrapping an EVM
+                abstraction. Every layer maps directly to a Stellar CAP or SEP standard:
+              </p>
+              <div className="overflow-hidden rounded-xl border-2 border-ink bg-surface">
+                {[
+                  [
+                    'CAP-0051 · secp256r1',
+                    'Soroban SmartAccount implements CustomAccountInterface::__check_auth with env.crypto().secp256r1_verify, enforcing UP+UV flags, low-S ECDSA normalization, and exact base64url(signature_payload) challenge binding.',
+                  ],
+                  [
+                    'CAP-0015 · Fee-Bump',
+                    'Consensus-native fee sponsorship wraps inner transactions in FeeBumpTransaction envelopes so relayers pay network and Soroban resource fees with zero paymaster contract overhead.',
+                  ],
+                  [
+                    'Trustlines & 0.5 XLM Reserves',
+                    'Reads account subentries, selling liabilities, and sponsoring/sponsored counts from Horizon or Soroban RPC getLedgerEntries to prepend changeTrust or surface exact reserve deficits.',
+                  ],
+                  [
+                    'SEP-41 & SAC Unification',
+                    'Parses Soroban diagnostic transfer events into human-readable balance diffs and resolves both classic G… accounts and Soroban C… smart-account balances seamlessly.',
+                  ],
+                  [
+                    'State Archival & TTL',
+                    'Smart-account instance storage automatically extends its TTL to ~60 days (1,036,800 ledgers) whenever remaining lifetime drops below ~30 days (518,400 ledgers).',
+                  ],
+                ].map(([spec, desc], i) => (
+                  <div
+                    key={spec}
+                    className={`grid gap-1 px-4 py-3.5 sm:grid-cols-[200px_minmax(0,1fr)] sm:gap-4 ${i ? 'border-t border-hair' : ''}`}
+                  >
+                    <code className="font-mono text-xs font-bold text-ink">{spec}</code>
+                    <span className="text-sm">{desc}</span>
+                  </div>
+                ))}
+              </div>
+              <div className="rounded-xl border-2 border-ink bg-paper p-4 font-mono text-xs space-y-2">
+                <div>
+                  <strong className="text-ink">Verified Testnet WASM Hash:</strong>{' '}
+                  <span className="break-all text-blue">{PASSKEY_WASM_HASH}</span>
+                </div>
+                <div className="flex flex-wrap items-center gap-2">
+                  <strong className="text-ink">Testnet Deployer:</strong>
+                  <a
+                    href={`https://stellar.expert/explorer/testnet/account/${PASSKEY_DEPLOYER}`}
+                    target="_blank"
+                    rel="noreferrer"
+                    className="link inline-flex items-center gap-1 break-all"
+                  >
+                    {PASSKEY_DEPLOYER} <ExternalLinkIcon size={11} />
+                  </a>
+                </div>
+              </div>
+            </Section>
+
             <Section id="passkeys" eyebrow="@blue-stellar/passkey" title="Passkey accounts">
               <p>
                 A passkey account is a Soroban smart contract that trusts one WebAuthn key. Users approve with Face ID,
@@ -488,6 +567,133 @@ export default function DocsPage() {
                     <div className="font-display font-bold text-ink">{name}</div>
                     <code className="mt-1 block font-mono text-xs text-blue">{constant}</code>
                     <div className="mt-2 text-xs">{hint}</div>
+                  </div>
+                ))}
+              </div>
+            </Section>
+
+            <Section id="ecosystem" eyebrow="Production & Open Source" title="Ecosystem & contributing">
+              <Sub>Featured reference app: SnowMotion</Sub>
+              <p>
+                <a href="https://github.com/QreeGames/snowmotion" target="_blank" rel="noreferrer" className="link">
+                  SnowMotion
+                </a>{' '}
+                is an open-source, 60 FPS Web3 arcade game built on Stellar and Soroban that integrates all four{' '}
+                <code className="code-inline">@blue-stellar/*</code> npm packages in production on Stellar Testnet:
+              </p>
+              <div className="rounded-xl border-2 border-ink bg-surface p-5 shadow-hard-sm space-y-3">
+                <div className="flex flex-wrap items-center justify-between gap-2">
+                  <div className="font-display text-lg font-extrabold text-ink">QreeGames / snowmotion</div>
+                  <div className="flex flex-wrap gap-3 text-xs font-semibold">
+                    <a href="https://snowmotion.vercel.app" target="_blank" rel="noreferrer" className="link">
+                      Live app ↗
+                    </a>
+                    <a href="https://github.com/QreeGames/snowmotion" target="_blank" rel="noreferrer" className="link">
+                      GitHub ↗
+                    </a>
+                    <a
+                      href={`https://stellar.expert/explorer/testnet/contract/${SNOWMOTION_CONTRACT}`}
+                      target="_blank"
+                      rel="noreferrer"
+                      className="link"
+                    >
+                      Soroban contract ↗
+                    </a>
+                  </div>
+                </div>
+                <ul className="space-y-1.5 text-sm">
+                  <li>
+                    • <strong>Client &amp; Connectors:</strong>{' '}
+                    <a
+                      href="https://github.com/QreeGames/snowmotion/blob/master/frontend/src/config/blueConfig.ts"
+                      target="_blank"
+                      rel="noreferrer"
+                      className="link"
+                    >
+                      blueConfig.ts
+                    </a>{' '}
+                    wires <code className="code-inline">PasskeyConnector</code> +{' '}
+                    <code className="code-inline">StellarWalletsKitAdapter</code> with a custom Neo-Brutalist theme.
+                  </li>
+                  <li>
+                    • <strong>React State &amp; Modals:</strong>{' '}
+                    <a
+                      href="https://github.com/QreeGames/snowmotion/blob/master/frontend/src/providers/BlueStellarProvider.tsx"
+                      target="_blank"
+                      rel="noreferrer"
+                      className="link"
+                    >
+                      BlueStellarProvider.tsx
+                    </a>{' '}
+                    and{' '}
+                    <a
+                      href="https://github.com/QreeGames/snowmotion/blob/master/frontend/src/components/StellarWalletModal.tsx"
+                      target="_blank"
+                      rel="noreferrer"
+                      className="link"
+                    >
+                      StellarWalletModal.tsx
+                    </a>{' '}
+                    use <code className="code-inline">BlueProvider</code>, <code className="code-inline">useAccount</code>,{' '}
+                    <code className="code-inline">BlueConnectModal</code>, and{' '}
+                    <code className="code-inline">BlueAccountModal</code>.
+                  </li>
+                  <li>
+                    • <strong>Gasless Smart-Account Deployment:</strong>{' '}
+                    <a
+                      href="https://github.com/QreeGames/snowmotion/blob/master/backend/routes/passkeyRoutes.js"
+                      target="_blank"
+                      rel="noreferrer"
+                      className="link"
+                    >
+                      passkeyRoutes.js
+                    </a>{' '}
+                    reconstructs <code className="code-inline">createCustomContract</code> server-side with{' '}
+                    <code className="code-inline">@blue-stellar/passkey</code>.
+                  </li>
+                </ul>
+              </div>
+
+              <Sub>Open-source repositories &amp; issues</Sub>
+              <p>
+                All five Project Blue repositories are MIT licensed with <code className="code-inline">dev</code> as the
+                integration branch, automated CI, security policies, and scoped contributor issues:
+              </p>
+              <div className="overflow-hidden rounded-xl border-2 border-ink bg-surface">
+                {REPOS.map(([repo, desc], i) => (
+                  <div
+                    key={repo}
+                    className={`flex flex-col gap-2 px-4 py-3 sm:flex-row sm:items-center sm:justify-between ${i ? 'border-t border-hair' : ''}`}
+                  >
+                    <div>
+                      <a
+                        href={`https://github.com/blue-stellar/${repo}`}
+                        target="_blank"
+                        rel="noreferrer"
+                        className="font-mono text-sm font-bold text-blue hover:underline"
+                      >
+                        blue-stellar/{repo}
+                      </a>
+                      <div className="text-xs text-ink-soft">{desc}</div>
+                    </div>
+                    <div className="flex shrink-0 gap-3 font-mono text-xs">
+                      <a
+                        href={`https://github.com/blue-stellar/${repo}/issues`}
+                        target="_blank"
+                        rel="noreferrer"
+                        className="link"
+                      >
+                        Issues
+                      </a>
+                      <a
+                        href={`https://github.com/blue-stellar/${repo}/blob/dev/CONTRIBUTING.md`}
+                        target="_blank"
+                        rel="noreferrer"
+                        className="link"
+                      >
+                        Contributing
+                      </a>
+                    </div>
                   </div>
                 ))}
               </div>

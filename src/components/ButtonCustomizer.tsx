@@ -15,7 +15,7 @@ import {
   CheckIcon,
 } from './Icons';
 
-type ShapePreset = 'neo-brutalist' | 'neo-stark' | 'cyber-neon' | 'modern-pill' | 'minimal-wire';
+type ShapePreset = 'neo-brutalist' | 'snowmotion' | 'neo-stark' | 'cyber-neon' | 'modern-pill' | 'minimal-wire';
 type BackgroundStage = 'blueprint' | 'paper' | 'dark';
 type HoverEffect = 'press' | 'lift' | 'invert' | 'none';
 type IconType = 'square' | 'passkey' | 'lightning' | 'rocket' | 'terminal' | 'none';
@@ -64,8 +64,24 @@ export function ButtonCustomizer() {
         setTextColor('#FFFFFF');
         setFontWeight(800);
         setTextTransform('uppercase');
+        setLetterSpacing('-0.02em');
         setHoverEffect('press');
         setIconType('square');
+        break;
+      case 'snowmotion':
+        setBorderRadius(0);
+        setBorderWidth(3);
+        setBorderColor('#000000');
+        setShadowOffset(4);
+        setShadowColor('#000000');
+        setBgColor('#FFE600');
+        setTextColor('#000000');
+        setFontWeight(900);
+        setTextTransform('uppercase');
+        setLetterSpacing('0.04em');
+        setHoverEffect('press');
+        setIconType('passkey');
+        setLabel('CONNECT TO SNOWMOTION');
         break;
       case 'neo-stark':
         setBorderRadius(0);
@@ -244,6 +260,7 @@ export function ButtonCustomizer() {
 
   const PRESETS: { id: ShapePreset; name: string; swatch: string; fg: string }[] = [
     { id: 'neo-brutalist', name: 'Brutalist blue', swatch: '#0052FF', fg: '#FFFFFF' },
+    { id: 'snowmotion', name: 'SnowMotion', swatch: '#FFE600', fg: '#000000' },
     { id: 'neo-stark', name: 'Stark', swatch: '#FFFFFF', fg: '#0B0D12' },
     { id: 'cyber-neon', name: 'Neon', swatch: '#00F0FF', fg: '#0B0D12' },
     { id: 'modern-pill', name: 'Pill', swatch: '#0052FF', fg: '#FFFFFF' },
